@@ -24,6 +24,7 @@ const translations: Record<Language, Record<string, string>> = {
         "general.cancel": "Cancel",
         "dashboard.welcome": "Welcome to AiCompany",
         "dashboard.subtitle": "Orchestrating your zero-human company in real-time.",
+        "nav.docs": "Documentation",
     },
     tr: {
         "nav.dashboard": "Panel",
@@ -40,6 +41,7 @@ const translations: Record<Language, Record<string, string>> = {
         "general.cancel": "İptal",
         "dashboard.welcome": "AiCompany'ye Hoşgeldiniz",
         "dashboard.subtitle": "Sıfır-insan şirketinizi gerçek zamanlı yönetin.",
+        "nav.docs": "Dokümantasyon",
     }
 };
 

@@ -232,7 +232,7 @@ export function Layout() {
             <div className="flex items-center gap-1">
               <SidebarNavItem
                 to="/docs"
-                label="Documentation"
+                label={t("nav.docs")}
                 icon={BookOpen}
                 className="flex-1 min-w-0"
               />
@@ -267,7 +267,7 @@ export function Layout() {
             <div className="flex items-center gap-1">
               <SidebarNavItem
                 to="/docs"
-                label="Documentation"
+                label={t("nav.docs")}
                 icon={BookOpen}
                 className="flex-1 min-w-0"
               />
