@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { aicompanyConfigSchema, type Ai CompanyConfig } from "./schema.js";
+import { aicompanyConfigSchema, type AiCompanyConfig } from "./schema.js";
 import {
   resolveDefaultConfigPath,
-  resolveAi CompanyInstanceId,
+  resolveAiCompanyInstanceId,
 } from "./home.js";
 
 const DEFAULT_CONFIG_BASENAME = "config.json";
@@ -29,7 +29,7 @@ function findConfigFileFromAncestors(startDir: string): string | null {
 export function resolveConfigPath(overridePath?: string): string {
   if (overridePath) return path.resolve(overridePath);
   if (process.env.AICOMPANY_CONFIG) return path.resolve(process.env.AICOMPANY_CONFIG);
-  return findConfigFileFromAncestors(process.cwd()) ?? resolveDefaultConfigPath(resolveAi CompanyInstanceId());
+  return findConfigFileFromAncestors(process.cwd()) ?? resolveDefaultConfigPath(resolveAiCompanyInstanceId());
 }
 
 function parseJson(filePath: string): unknown {
@@ -83,7 +83,7 @@ function formatValidationError(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-export function readConfig(configPath?: string): Ai CompanyConfig | null {
+export function readConfig(configPath?: string): AiCompanyConfig | null {
   const filePath = resolveConfigPath(configPath);
   if (!fs.existsSync(filePath)) return null;
   const raw = parseJson(filePath);
@@ -96,7 +96,7 @@ export function readConfig(configPath?: string): Ai CompanyConfig | null {
 }
 
 export function writeConfig(
-  config: Ai CompanyConfig,
+  config: AiCompanyConfig,
   configPath?: string,
 ): void {
   const filePath = resolveConfigPath(configPath);

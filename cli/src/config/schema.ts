@@ -12,7 +12,7 @@ export {
   storageS3ConfigSchema,
   secretsConfigSchema,
   secretsLocalEncryptedConfigSchema,
-  type Ai CompanyConfig,
+  type AiCompanyConfig,
   type LlmConfig,
   type DatabaseBackupConfig,
   type DatabaseConfig,

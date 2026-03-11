@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { buildAi CompanyEnv } from "../adapters/utils.js";
+import { buildAiCompanyEnv } from "../adapters/utils.js";
 
 const ORIGINAL_AICOMPANY_API_URL = process.env.AICOMPANY_API_URL;
 const ORIGINAL_AICOMPANY_LISTEN_HOST = process.env.AICOMPANY_LISTEN_HOST;
@@ -24,13 +24,13 @@ afterEach(() => {
   else process.env.PORT = ORIGINAL_PORT;
 });
 
-describe("buildAi CompanyEnv", () => {
+describe("buildAiCompanyEnv", () => {
   it("prefers an explicit AICOMPANY_API_URL", () => {
     process.env.AICOMPANY_API_URL = "http://localhost:4100";
     process.env.AICOMPANY_LISTEN_HOST = "127.0.0.1";
     process.env.AICOMPANY_LISTEN_PORT = "3101";
 
-    const env = buildAi CompanyEnv({ id: "agent-1", companyId: "company-1" });
+    const env = buildAiCompanyEnv({ id: "agent-1", companyId: "company-1" });
 
     expect(env.AICOMPANY_API_URL).toBe("http://localhost:4100");
   });
@@ -41,7 +41,7 @@ describe("buildAi CompanyEnv", () => {
     process.env.AICOMPANY_LISTEN_PORT = "3101";
     process.env.PORT = "3100";
 
-    const env = buildAi CompanyEnv({ id: "agent-1", companyId: "company-1" });
+    const env = buildAiCompanyEnv({ id: "agent-1", companyId: "company-1" });
 
     expect(env.AICOMPANY_API_URL).toBe("http://localhost:3101");
   });
@@ -51,7 +51,7 @@ describe("buildAi CompanyEnv", () => {
     process.env.AICOMPANY_LISTEN_HOST = "::1";
     process.env.AICOMPANY_LISTEN_PORT = "3101";
 
-    const env = buildAi CompanyEnv({ id: "agent-1", companyId: "company-1" });
+    const env = buildAiCompanyEnv({ id: "agent-1", companyId: "company-1" });
 
     expect(env.AICOMPANY_API_URL).toBe("http://[::1]:3101");
   });

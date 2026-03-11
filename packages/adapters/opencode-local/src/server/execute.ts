@@ -8,7 +8,7 @@ import {
   asNumber,
   asStringArray,
   parseObject,
-  buildAi CompanyEnv,
+  buildAiCompanyEnv,
   redactEnvForLogs,
   ensureAbsoluteDirectory,
   ensureCommandResolvable,
@@ -45,7 +45,7 @@ function claudeSkillsHome(): string {
   return path.join(os.homedir(), ".claude", "skills");
 }
 
-async function resolveAi CompanySkillsDir(): Promise<string | null> {
+async function resolveAiCompanySkillsDir(): Promise<string | null> {
   for (const candidate of AICOMPANY_SKILLS_CANDIDATES) {
     const isDir = await fs.stat(candidate).then((s) => s.isDirectory()).catch(() => false);
     if (isDir) return candidate;
@@ -54,7 +54,7 @@ async function resolveAi CompanySkillsDir(): Promise<string | null> {
 }
 
 async function ensureOpenCodeSkillsInjected(onLog: AdapterExecutionContext["onLog"]) {
-  const skillsDir = await resolveAi CompanySkillsDir();
+  const skillsDir = await resolveAiCompanySkillsDir();
   if (!skillsDir) return;
 
   const skillsHome = claudeSkillsHome();
@@ -87,7 +87,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
 
   const promptTemplate = asString(
     config.promptTemplate,
-    "You are agent {{agent.id}} ({{agent.name}}). Continue your Ai Company work.",
+    "You are agent {{agent.id}} ({{agent.name}}). Continue your AiCompany work.",
   );
   const command = asString(config.command, "opencode");
   const model = asString(config.model, "").trim();
@@ -114,7 +114,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const envConfig = parseObject(config.env);
   const hasExplicitApiKey =
     typeof envConfig.AICOMPANY_API_KEY === "string" && envConfig.AICOMPANY_API_KEY.trim().length > 0;
-  const env: Record<string, string> = { ...buildAi CompanyEnv(agent) };
+  const env: Record<string, string> = { ...buildAiCompanyEnv(agent) };
   env.AICOMPANY_RUN_ID = runId;
   const wakeTaskId =
     (typeof context.taskId === "string" && context.taskId.trim().length > 0 && context.taskId.trim()) ||

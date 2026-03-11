@@ -3,7 +3,7 @@ import {
   expandHomePrefix,
   resolveDefaultConfigPath,
   resolveDefaultContextPath,
-  resolveAi CompanyInstanceId,
+  resolveAiCompanyInstanceId,
 } from "./home.js";
 
 export interface DataDirOptionLike {
@@ -31,7 +31,7 @@ export function applyDataDirOverride(
   if (support.hasConfigOption) {
     const hasConfigOverride = Boolean(options.config?.trim()) || Boolean(process.env.AICOMPANY_CONFIG?.trim());
     if (!hasConfigOverride) {
-      const instanceId = resolveAi CompanyInstanceId(options.instance);
+      const instanceId = resolveAiCompanyInstanceId(options.instance);
       process.env.AICOMPANY_INSTANCE_ID = instanceId;
       process.env.AICOMPANY_CONFIG = resolveDefaultConfigPath(instanceId);
     }

@@ -1,9 +1,9 @@
 import fs from "node:fs";
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 import type { CheckResult } from "./index.js";
 import { resolveRuntimeLikePath } from "./path-resolver.js";
 
-export async function databaseCheck(config: Ai CompanyConfig, configPath?: string): Promise<CheckResult> {
+export async function databaseCheck(config: AiCompanyConfig, configPath?: string): Promise<CheckResult> {
   if (config.database.mode === "postgres") {
     if (!config.database.connectionString) {
       return {

@@ -20,9 +20,9 @@ import {
   rewriteLocalUrlPort,
   sanitizeWorktreeInstanceId,
 } from "../commands/worktree-lib.js";
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 
-function buildSourceConfig(): Ai CompanyConfig {
+function buildSourceConfig(): AiCompanyConfig {
   return {
     $meta: {
       version: 1,

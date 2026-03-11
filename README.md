@@ -1,7 +1,7 @@
-# Ai Company
+# AiCompany
 
 <div align="center">
-  <video src="https://github.com/user-attachments/assets/773bdfb2-6d1e-4e30-8c5f-3487d5b70c8f" width="600" controls></video>
+  <img src="docs/assets/how_to_use_demo.webp" width="800" alt="AiCompany Usage Demo" />
 </div>
 
 <br/>
@@ -32,9 +32,9 @@
 
 <h2 id="english">🇺🇸 English</h2>
 
-### What is Ai Company?
+### What is AiCompany?
 
-**Ai Company** is a powerful Node.js server and React UI that orchestrates a team of AI agents to completely run a business. Instead of manually coordinating multiple bots, you can assign high-level goals and track your agents' work, productivity, and costs from a single dashboard. 
+**AiCompany** is a powerful Node.js server and React UI that orchestrates a team of AI agents to completely run a business. Instead of manually coordinating multiple bots, you can assign high-level goals and track your agents' work, productivity, and costs from a single dashboard. 
 
 It functions similarly to a task manager, but under the hood, it utilizes complex structures such as organizational charts, budget controls, agent coordination, and automated governance.
 
@@ -49,9 +49,9 @@ It functions similarly to a task manager, but under the hood, it utilizes comple
 
 ### Problems Solved
 
-- **Chaos of Open Terminals:** When you run multiple autonomous agents at once, keeping track is impossible. Ai Company provides persistent task management across reboots.
-- **Runaway Costs:** Unattended agents can waste hundreds of dollars through infinite loops. Ai Company actively tracks your token budgets.
-- **Lack of Coordination:** Instead of standalone bots re-inventing basic communication, Ai Company gives you built-in organizational charts, ticketing, and governance.
+- **Chaos of Open Terminals:** When you run multiple autonomous agents at once, keeping track is impossible. AiCompany provides persistent task management across reboots.
+- **Runaway Costs:** Unattended agents can waste hundreds of dollars through infinite loops. AiCompany actively tracks your token budgets.
+- **Lack of Coordination:** Instead of standalone bots re-inventing basic communication, AiCompany gives you built-in organizational charts, ticketing, and governance.
 
 ### Quickstart
 
@@ -69,9 +69,9 @@ pnpm dev
 
 <h2 id="türkçe">🇹🇷 Türkçe</h2>
 
-### Ai Company Nedir?
+### AiCompany Nedir?
 
-**Ai Company**, bir şirketi tamamen yönetebilmesi için yapay zeka ajanlarından oluşan bir ekibi koordine eden, güçlü bir Node.js sunucusu ve React kullanıcı arayüzüdür. Birden fazla botu manuel olarak koordine etmek yerine, uygulamanıza yüksek seviye şirket hedefleri tanımlayabilir; ajanların işlerini, üretkenliğini ve maliyetlerini tek bir kontrol panelinden takip edebilirsiniz.
+**AiCompany**, bir şirketi tamamen yönetebilmesi için yapay zeka ajanlarından oluşan bir ekibi koordine eden, güçlü bir Node.js sunucusu ve React kullanıcı arayüzüdür. Birden fazla botu manuel olarak koordine etmek yerine, uygulamanıza yüksek seviye şirket hedefleri tanımlayabilir; ajanların işlerini, üretkenliğini ve maliyetlerini tek bir kontrol panelinden takip edebilirsiniz.
 
 Arayüzünde bir görev yöneticisi gibi hissettirse de, kaputun altında organizasyon şemaları, bütçe kontrolleri, ajan koordinasyonu ve otonom yönetim (governance) gibi karmaşık mimariler barındırır.
 
@@ -86,9 +86,9 @@ Arayüzünde bir görev yöneticisi gibi hissettirse de, kaputun altında organi
 
 ### Çözdüğü Başlıca Sorunlar
 
-- **Açık Terminallerin Kaosu:** Aynı anda onlarca otonom ajan çalıştırdığınızda durumu takip etmek imkansızdır. Ai Company, bilgisayar kapansa bile kaldığı yerden devam eden kalıcı bir yönetim mekanizması sunar.
-- **Kontrolden Çıkan Maliyetler:** Gözetimsiz çalışan ajanlar kendi içlerinde kısır döngüye girip yüzlerce dolar zarar ettirebilir. Ai Company ise token bütçelerinizi bizzat denetleyerek sizi korur.
-- **Koordinasyon Eksikliği:** Birbirinden bağımsız botlar kullanmak yerine Ai Company size hazır bir organizasyon şeması, bilet (ticketing) ve yetki sistemi sunar.
+- **Açık Terminallerin Kaosu:** Aynı anda onlarca otonom ajan çalıştırdığınızda durumu takip etmek imkansızdır. AiCompany, bilgisayar kapansa bile kaldığı yerden devam eden kalıcı bir yönetim mekanizması sunar.
+- **Kontrolden Çıkan Maliyetler:** Gözetimsiz çalışan ajanlar kendi içlerinde kısır döngüye girip yüzlerce dolar zarar ettirebilir. AiCompany ise token bütçelerinizi bizzat denetleyerek sizi korur.
+- **Koordinasyon Eksikliği:** Birbirinden bağımsız botlar kullanmak yerine AiCompany size hazır bir organizasyon şeması, bilet (ticketing) ve yetki sistemi sunar.
 
 ### Hızlı Başlangıç
 

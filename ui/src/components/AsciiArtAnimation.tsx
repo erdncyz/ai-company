@@ -27,7 +27,7 @@ const AICOMPANY_SPRITES = [
   ],
 ] as const;
 
-type Ai CompanySprite = (typeof AICOMPANY_SPRITES)[number];
+type AiCompanySprite = (typeof AICOMPANY_SPRITES)[number];
 
 interface Clip {
   x: number;
@@ -37,7 +37,7 @@ interface Clip {
   life: number;
   maxLife: number;
   drift: number;
-  sprite: Ai CompanySprite;
+  sprite: AiCompanySprite;
   width: number;
   height: number;
 }
@@ -53,7 +53,7 @@ function measureChar(container: HTMLElement): { w: number; h: number } {
   return { w: rect.width, h: rect.height };
 }
 
-function spriteSize(sprite: Ai CompanySprite): { width: number; height: number } {
+function spriteSize(sprite: AiCompanySprite): { width: number; height: number } {
   let width = 0;
   for (const row of sprite) width = Math.max(width, row.length);
   return { width, height: sprite.length };

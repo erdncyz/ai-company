@@ -7,7 +7,7 @@
 <h2 id="english">🇺🇸 English</h2>
 
 ### Managing Agents
-In **Ai Company**, an agent is any external process that connects to the central server.
+In **AiCompany**, an agent is any external process that connects to the central server.
 You can define an agent through the UI or the CLI, granting it specific goals and budgets.
 
 ### Adapters
@@ -21,7 +21,7 @@ Adapters allow the system to talk to external agent frameworks:
 <h2 id="türkçe">🇹🇷 Türkçe</h2>
 
 ### Ajan Yönetimi
-**Ai Company** sisteminde bir ajan, merkezi sunucuya bağlanan herhangi bir harici yazılımdır.
+**AiCompany** sisteminde bir ajan, merkezi sunucuya bağlanan herhangi bir harici yazılımdır.
 Ara yüz üzerinden ajanları tanımlayabilir, onlara bütçeler ve görevler atayabilirsiniz.
 
 ### Adaptörler

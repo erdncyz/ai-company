@@ -296,7 +296,7 @@ export async function testEnvironment(
           code: "openclaw_gateway_probe_failed",
           level: "warn",
           message: "Gateway probe failed.",
-          hint: "Verify network reachability and gateway URL from the Ai Company server host.",
+          hint: "Verify network reachability and gateway URL from the AiCompany server host.",
         });
       }
     } catch (err) {

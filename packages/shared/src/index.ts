@@ -264,7 +264,7 @@ export {
   storageLocalDiskConfigSchema,
   storageS3ConfigSchema,
   secretsLocalEncryptedConfigSchema,
-  type Ai CompanyConfig,
+  type AiCompanyConfig,
   type LlmConfig,
   type DatabaseBackupConfig,
   type DatabaseConfig,

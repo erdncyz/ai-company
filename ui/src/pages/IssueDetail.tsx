@@ -39,7 +39,7 @@ import {
   ListTree,
   MessageSquare,
   MoreHorizontal,
-  Ai Company,
+  Paperclip,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
@@ -689,7 +689,7 @@ export function IssueDetail() {
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadAttachment.isPending}
             >
-              <Ai Company className="h-3.5 w-3.5 mr-1.5" />
+              <Paperclip className="h-3.5 w-3.5 mr-1.5" />
               {uploadAttachment.isPending ? "Uploading..." : "Upload image"}
             </Button>
           </div>

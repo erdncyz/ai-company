@@ -3,7 +3,7 @@ import type {
   AdapterExecutionResult,
   AdapterRuntimeServiceReport,
 } from "@aicompany/adapter-utils";
-import { asNumber, asString, buildAi CompanyEnv, parseObject } from "@aicompany/adapter-utils/server-utils";
+import { asNumber, asString, buildAiCompanyEnv, parseObject } from "@aicompany/adapter-utils/server-utils";
 import crypto, { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
 
@@ -301,7 +301,7 @@ function buildWakePayload(ctx: AdapterExecutionContext): WakePayload {
   };
 }
 
-function resolveAi CompanyApiUrlOverride(value: unknown): string | null {
+function resolveAiCompanyApiUrlOverride(value: unknown): string | null {
   const raw = nonEmpty(value);
   if (!raw) return null;
   try {
@@ -313,10 +313,10 @@ function resolveAi CompanyApiUrlOverride(value: unknown): string | null {
   }
 }
 
-function buildAi CompanyEnvForWake(ctx: AdapterExecutionContext, wakePayload: WakePayload): Record<string, string> {
-  const aicompanyApiUrlOverride = resolveAi CompanyApiUrlOverride(ctx.config.aicompanyApiUrl);
+function buildAiCompanyEnvForWake(ctx: AdapterExecutionContext, wakePayload: WakePayload): Record<string, string> {
+  const aicompanyApiUrlOverride = resolveAiCompanyApiUrlOverride(ctx.config.aicompanyApiUrl);
   const aicompanyEnv: Record<string, string> = {
-    ...buildAi CompanyEnv(ctx.agent),
+    ...buildAiCompanyEnv(ctx.agent),
     AICOMPANY_RUN_ID: ctx.runId,
   };
 
@@ -361,7 +361,7 @@ function buildWakeText(payload: WakePayload, aicompanyEnv: Record<string, string
   const apiBaseHint = aicompanyEnv.AICOMPANY_API_URL ?? "<set AICOMPANY_API_URL>";
 
   const lines = [
-    "Ai Company wake event for a cloud adapter.",
+    "AiCompany wake event for a cloud adapter.",
     "",
     "Run this procedure now. Do not guess undocumented endpoints and do not ask for additional heartbeat docs.",
     "",
@@ -382,7 +382,7 @@ function buildWakeText(payload: WakePayload, aicompanyEnv: Record<string, string
     "",
     "HTTP rules:",
     "- Use Authorization: Bearer $AICOMPANY_API_KEY on every API call.",
-    "- Use X-Ai Company-Run-Id: $AICOMPANY_RUN_ID on every mutating API call.",
+    "- Use X-AiCompany-Run-Id: $AICOMPANY_RUN_ID on every mutating API call.",
     "- Use only /api endpoints listed below.",
     "- Do NOT call guessed endpoints like /api/cloud-adapter/*, /api/cloud-adapters/*, /api/adapters/cloud/*, or /api/heartbeat.",
     "",
@@ -415,13 +415,13 @@ function appendWakeText(baseText: string, wakeText: string): string {
   return trimmedBase.length > 0 ? `${trimmedBase}\n\n${wakeText}` : wakeText;
 }
 
-function buildStandardAi CompanyPayload(
+function buildStandardAiCompanyPayload(
   ctx: AdapterExecutionContext,
   wakePayload: WakePayload,
   aicompanyEnv: Record<string, string>,
   payloadTemplate: Record<string, unknown>,
 ): Record<string, unknown> {
-  const templateAi Company = parseObject(payloadTemplate.aicompany);
+  const templateAiCompany = parseObject(payloadTemplate.aicompany);
   const workspace = asRecord(ctx.context.aicompanyWorkspace);
   const workspaces = Array.isArray(ctx.context.aicompanyWorkspaces)
     ? ctx.context.aicompanyWorkspaces.filter((entry): entry is Record<string, unknown> => Boolean(asRecord(entry)))
@@ -433,7 +433,7 @@ function buildStandardAi CompanyPayload(
       )
     : [];
 
-  const standardAi Company: Record<string, unknown> = {
+  const standardAiCompany: Record<string, unknown> = {
     runId: ctx.runId,
     companyId: ctx.agent.companyId,
     agentId: ctx.agent.id,
@@ -449,21 +449,21 @@ function buildStandardAi CompanyPayload(
   };
 
   if (workspace) {
-    standardAi Company.workspace = workspace;
+    standardAiCompany.workspace = workspace;
   }
   if (workspaces.length > 0) {
-    standardAi Company.workspaces = workspaces;
+    standardAiCompany.workspaces = workspaces;
   }
   if (runtimeServiceIntents.length > 0 || Object.keys(configuredWorkspaceRuntime).length > 0) {
-    standardAi Company.workspaceRuntime = {
+    standardAiCompany.workspaceRuntime = {
       ...configuredWorkspaceRuntime,
       ...(runtimeServiceIntents.length > 0 ? { services: runtimeServiceIntents } : {}),
     };
   }
 
   return {
-    ...templateAi Company,
-    ...standardAi Company,
+    ...templateAiCompany,
+    ...standardAiCompany,
   };
 }
 
@@ -1051,7 +1051,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const disableDeviceAuth = parseBoolean(ctx.config.disableDeviceAuth, false);
 
   const wakePayload = buildWakePayload(ctx);
-  const aicompanyEnv = buildAi CompanyEnvForWake(ctx, wakePayload);
+  const aicompanyEnv = buildAiCompanyEnvForWake(ctx, wakePayload);
   const wakeText = buildWakeText(wakePayload, aicompanyEnv);
 
   const sessionKeyStrategy = normalizeSessionKeyStrategy(ctx.config.sessionKeyStrategy);
@@ -1065,7 +1065,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
 
   const templateMessage = nonEmpty(payloadTemplate.message) ?? nonEmpty(payloadTemplate.text);
   const message = templateMessage ? appendWakeText(templateMessage, wakeText) : wakeText;
-  const aicompanyPayload = buildStandardAi CompanyPayload(ctx, wakePayload, aicompanyEnv, payloadTemplate);
+  const aicompanyPayload = buildStandardAiCompanyPayload(ctx, wakePayload, aicompanyEnv, payloadTemplate);
 
   const agentParams: Record<string, unknown> = {
     ...payloadTemplate,

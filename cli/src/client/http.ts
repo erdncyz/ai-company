@@ -23,7 +23,7 @@ interface ApiClientOptions {
   runId?: string;
 }
 
-export class Ai CompanyApiClient {
+export class AiCompanyApiClient {
   readonly apiBase: string;
   readonly apiKey?: string;
   readonly runId?: string;

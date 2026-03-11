@@ -163,7 +163,7 @@ export const aicompanyConfigSchema = z
     }
   });
 
-export type Ai CompanyConfig = z.infer<typeof aicompanyConfigSchema>;
+export type AiCompanyConfig = z.infer<typeof aicompanyConfigSchema>;
 export type LlmConfig = z.infer<typeof llmConfigSchema>;
 export type DatabaseConfig = z.infer<typeof databaseConfigSchema>;
 export type LoggingConfig = z.infer<typeof loggingConfigSchema>;

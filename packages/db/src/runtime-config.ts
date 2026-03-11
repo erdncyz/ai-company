@@ -41,13 +41,13 @@ function expandHomePrefix(value: string): string {
   return value;
 }
 
-function resolveAi CompanyHomeDir(): string {
+function resolveAiCompanyHomeDir(): string {
   const envHome = process.env.AICOMPANY_HOME?.trim();
   if (envHome) return path.resolve(expandHomePrefix(envHome));
   return path.resolve(os.homedir(), ".aicompany");
 }
 
-function resolveAi CompanyInstanceId(): string {
+function resolveAiCompanyInstanceId(): string {
   const raw = process.env.AICOMPANY_INSTANCE_ID?.trim() || DEFAULT_INSTANCE_ID;
   if (!INSTANCE_ID_RE.test(raw)) {
     throw new Error(`Invalid AICOMPANY_INSTANCE_ID '${raw}'.`);
@@ -57,15 +57,15 @@ function resolveAi CompanyInstanceId(): string {
 
 function resolveDefaultConfigPath(): string {
   return path.resolve(
-    resolveAi CompanyHomeDir(),
+    resolveAiCompanyHomeDir(),
     "instances",
-    resolveAi CompanyInstanceId(),
+    resolveAiCompanyInstanceId(),
     CONFIG_BASENAME,
   );
 }
 
 function resolveDefaultEmbeddedPostgresDir(): string {
-  return path.resolve(resolveAi CompanyHomeDir(), "instances", resolveAi CompanyInstanceId(), "db");
+  return path.resolve(resolveAiCompanyHomeDir(), "instances", resolveAiCompanyInstanceId(), "db");
 }
 
 function resolveHomeAwarePath(value: string): string {
@@ -85,14 +85,14 @@ function findConfigFileFromAncestors(startDir: string): string | null {
   }
 }
 
-function resolveAi CompanyConfigPath(): string {
+function resolveAiCompanyConfigPath(): string {
   if (process.env.AICOMPANY_CONFIG?.trim()) {
     return path.resolve(process.env.AICOMPANY_CONFIG.trim());
   }
   return findConfigFileFromAncestors(process.cwd()) ?? resolveDefaultConfigPath();
 }
 
-function resolveAi CompanyEnvPath(configPath: string): string {
+function resolveAiCompanyEnvPath(configPath: string): string {
   return path.resolve(path.dirname(configPath), ENV_BASENAME);
 }
 
@@ -213,8 +213,8 @@ function readConfig(configPath: string): PartialConfig | null {
 }
 
 export function resolveDatabaseTarget(): ResolvedDatabaseTarget {
-  const configPath = resolveAi CompanyConfigPath();
-  const envPath = resolveAi CompanyEnvPath(configPath);
+  const configPath = resolveAiCompanyConfigPath();
+  const envPath = resolveAiCompanyEnvPath(configPath);
   const envEntries = readEnvEntries(envPath);
 
   const envUrl = process.env.DATABASE_URL?.trim();

@@ -134,7 +134,7 @@ export function OpenClawGatewayConfigFields({
 
       {!isCreate && (
         <>
-          <Field label="Ai Company API URL override">
+          <Field label="AiCompany API URL override">
             <DraftInput
               value={
                 eff(
@@ -226,7 +226,7 @@ export function OpenClawGatewayConfigFields({
 
           <Field label="Device auth">
             <div className="text-xs text-muted-foreground leading-relaxed">
-              Always enabled for gateway agents. Ai Company persists a device key during onboarding so pairing approvals
+              Always enabled for gateway agents. AiCompany persists a device key during onboarding so pairing approvals
               remain stable across runs.
             </div>
           </Field>

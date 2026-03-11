@@ -23,12 +23,12 @@ function findConfigFileFromAncestors(startDir: string): string | null {
   return null;
 }
 
-export function resolveAi CompanyConfigPath(overridePath?: string): string {
+export function resolveAiCompanyConfigPath(overridePath?: string): string {
   if (overridePath) return path.resolve(overridePath);
   if (process.env.AICOMPANY_CONFIG) return path.resolve(process.env.AICOMPANY_CONFIG);
   return findConfigFileFromAncestors(process.cwd()) ?? resolveDefaultConfigPath();
 }
 
-export function resolveAi CompanyEnvPath(overrideConfigPath?: string): string {
-  return path.resolve(path.dirname(resolveAi CompanyConfigPath(overrideConfigPath)), AICOMPANY_ENV_FILENAME);
+export function resolveAiCompanyEnvPath(overrideConfigPath?: string): string {
+  return path.resolve(path.dirname(resolveAiCompanyConfigPath(overrideConfigPath)), AICOMPANY_ENV_FILENAME);
 }

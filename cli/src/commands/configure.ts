@@ -1,7 +1,7 @@
 import * as p from "@clack/prompts";
 import pc from "picocolors";
 import { readConfig, writeConfig, configExists, resolveConfigPath } from "../config/store.js";
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 import { ensureLocalSecretsKeyFile } from "../config/secrets-key.js";
 import { promptDatabase } from "../prompts/database.js";
 import { promptLlm } from "../prompts/llm.js";
@@ -13,9 +13,9 @@ import {
   resolveDefaultBackupDir,
   resolveDefaultEmbeddedPostgresDir,
   resolveDefaultLogsDir,
-  resolveAi CompanyInstanceId,
+  resolveAiCompanyInstanceId,
 } from "../config/home.js";
-import { printAi CompanyCliBanner } from "../utils/banner.js";
+import { printAiCompanyCliBanner } from "../utils/banner.js";
 
 type Section = "llm" | "database" | "logging" | "server" | "storage" | "secrets";
 
@@ -28,8 +28,8 @@ const SECTION_LABELS: Record<Section, string> = {
   secrets: "Secrets",
 };
 
-function defaultConfig(): Ai CompanyConfig {
-  const instanceId = resolveAi CompanyInstanceId();
+function defaultConfig(): AiCompanyConfig {
+  const instanceId = resolveAiCompanyInstanceId();
   return {
     $meta: {
       version: 1,
@@ -72,7 +72,7 @@ export async function configure(opts: {
   config?: string;
   section?: string;
 }): Promise<void> {
-  printAi CompanyCliBanner();
+  printAiCompanyCliBanner();
   p.intro(pc.bgCyan(pc.black(" aicompany configure ")));
   const configPath = resolveConfigPath(opts.config);
 
@@ -82,7 +82,7 @@ export async function configure(opts: {
     return;
   }
 
-  let config: Ai CompanyConfig;
+  let config: AiCompanyConfig;
   try {
     config = readConfig(opts.config) ?? defaultConfig();
   } catch (err) {

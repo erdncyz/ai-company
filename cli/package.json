@@ -1,7 +1,7 @@
 {
   "name": "aicompany",
   "version": "0.3.0",
-  "description": "Ai Company CLI — orchestrate AI agent teams to run a business",
+  "description": "AiCompany CLI — orchestrate AI agent teams to run a business",
   "type": "module",
   "bin": {
     "aicompany": "./dist/index.js"

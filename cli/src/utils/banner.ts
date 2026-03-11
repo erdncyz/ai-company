@@ -11,7 +11,7 @@ const AICOMPANY_ART = [
 
 const TAGLINE = "Open-source orchestration for zero-human companies";
 
-export function printAi CompanyCliBanner(): void {
+export function printAiCompanyCliBanner(): void {
   const lines = [
     "",
     ...AICOMPANY_ART.map((line) => pc.cyan(line)),

@@ -33,5 +33,5 @@ Operational fields:
 - graceSec (number, optional): SIGTERM grace period in seconds
 
 Notes:
-- When Ai Company realizes a workspace/runtime for a run, it injects AICOMPANY_WORKSPACE_* and AICOMPANY_RUNTIME_* env vars for agent-side tooling.
+- When AiCompany realizes a workspace/runtime for a run, it injects AICOMPANY_WORKSPACE_* and AICOMPANY_RUNTIME_* env vars for agent-side tooling.
 `;

@@ -1,8 +1,8 @@
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 import { checkPort } from "../utils/net.js";
 import type { CheckResult } from "./index.js";
 
-export async function portCheck(config: Ai CompanyConfig): Promise<CheckResult> {
+export async function portCheck(config: AiCompanyConfig): Promise<CheckResult> {
   const port = config.server.port;
   const result = await checkPort(port);
 

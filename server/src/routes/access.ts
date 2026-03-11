@@ -340,8 +340,8 @@ export function buildJoinDefaultsPayloadForAccept(input: {
     : ({} as Record<string, unknown>);
 
   if (!nonEmptyTrimmedString(merged.aicompanyApiUrl)) {
-    const legacyAi CompanyApiUrl = nonEmptyTrimmedString(input.aicompanyApiUrl);
-    if (legacyAi CompanyApiUrl) merged.aicompanyApiUrl = legacyAi CompanyApiUrl;
+    const legacyAiCompanyApiUrl = nonEmptyTrimmedString(input.aicompanyApiUrl);
+    if (legacyAiCompanyApiUrl) merged.aicompanyApiUrl = legacyAiCompanyApiUrl;
   }
   const mergedHeaders = normalizeHeaderMap(merged.headers) ?? {};
 
@@ -721,35 +721,35 @@ export function normalizeAgentDefaultsForJoin(input: {
     }
   }
 
-  const rawAi CompanyApiUrl =
+  const rawAiCompanyApiUrl =
     typeof defaults.aicompanyApiUrl === "string"
       ? defaults.aicompanyApiUrl.trim()
       : "";
-  if (rawAi CompanyApiUrl) {
+  if (rawAiCompanyApiUrl) {
     try {
-      const parsedAi CompanyApiUrl = new URL(rawAi CompanyApiUrl);
+      const parsedAiCompanyApiUrl = new URL(rawAiCompanyApiUrl);
       if (
-        parsedAi CompanyApiUrl.protocol !== "http:" &&
-        parsedAi CompanyApiUrl.protocol !== "https:"
+        parsedAiCompanyApiUrl.protocol !== "http:" &&
+        parsedAiCompanyApiUrl.protocol !== "https:"
       ) {
         diagnostics.push({
           code: "openclaw_gateway_aicompany_api_url_protocol",
           level: "warn",
-          message: `aicompanyApiUrl must use http:// or https:// (got ${parsedAi CompanyApiUrl.protocol}).`
+          message: `aicompanyApiUrl must use http:// or https:// (got ${parsedAiCompanyApiUrl.protocol}).`
         });
       } else {
-        normalized.aicompanyApiUrl = parsedAi CompanyApiUrl.toString();
+        normalized.aicompanyApiUrl = parsedAiCompanyApiUrl.toString();
         diagnostics.push({
           code: "openclaw_gateway_aicompany_api_url_configured",
           level: "info",
-          message: `aicompanyApiUrl set to ${parsedAi CompanyApiUrl.toString()}`
+          message: `aicompanyApiUrl set to ${parsedAiCompanyApiUrl.toString()}`
         });
       }
     } catch {
       diagnostics.push({
         code: "openclaw_gateway_aicompany_api_url_invalid",
         level: "warn",
-        message: `Invalid aicompanyApiUrl: ${rawAi CompanyApiUrl}`
+        message: `Invalid aicompanyApiUrl: ${rawAiCompanyApiUrl}`
       });
     }
   }
@@ -815,7 +815,7 @@ function buildOnboardingDiscoveryDiagnostics(input: {
       code: "openclaw_onboarding_api_loopback",
       level: "warn",
       message:
-        "Onboarding URL resolves to loopback hostname. Remote OpenClaw agents cannot reach localhost on your Ai Company host.",
+        "Onboarding URL resolves to loopback hostname. Remote OpenClaw agents cannot reach localhost on your AiCompany host.",
       hint: "Use a reachable hostname/IP (for example Tailscale hostname, Docker host alias, or public domain)."
     });
   }
@@ -828,7 +828,7 @@ function buildOnboardingDiscoveryDiagnostics(input: {
     diagnostics.push({
       code: "openclaw_onboarding_private_loopback_bind",
       level: "warn",
-      message: "Ai Company is bound to loopback in authenticated/private mode.",
+      message: "AiCompany is bound to loopback in authenticated/private mode.",
       hint: "Run with a reachable bind host or use pnpm dev --tailscale-auth for private-network onboarding."
     });
   }
@@ -965,8 +965,8 @@ function buildInviteOnboardingManifest(
         guidance:
           opts.deploymentMode === "authenticated" &&
           opts.deploymentExposure === "private"
-            ? "If OpenClaw runs on another machine, ensure the Ai Company hostname is reachable and allowed via `pnpm aicompany allowed-hostname <host>`."
-            : "Ensure OpenClaw can reach this Ai Company API base URL for invite, claim, and skill bootstrap calls."
+            ? "If OpenClaw runs on another machine, ensure the AiCompany hostname is reachable and allowed via `pnpm aicompany allowed-hostname <host>`."
+            : "Ensure OpenClaw can reach this AiCompany API base URL for invite, claim, and skill bootstrap calls."
       },
       textInstructions: {
         path: onboardingTextPath,
@@ -1027,7 +1027,7 @@ export function buildInviteOnboardingTextDocument(
   };
 
   appendBlock(`
-    # Ai Company OpenClaw Gateway Onboarding
+    # AiCompany OpenClaw Gateway Onboarding
 
     This document is meant to be readable by both humans and agents.
 
@@ -1092,7 +1092,7 @@ export function buildInviteOnboardingTextDocument(
     Legacy x-openclaw-auth is also accepted, but x-openclaw-token is preferred.
     Use adapterType "openclaw_gateway" and a ws:// or wss:// gateway URL.
     Pairing mode requirement:
-    - Keep device auth enabled (recommended). If devicePrivateKeyPem is omitted, Ai Company generates and persists one during join so pairing approvals are stable.
+    - Keep device auth enabled (recommended). If devicePrivateKeyPem is omitted, AiCompany generates and persists one during join so pairing approvals are stable.
     - You may set disableDeviceAuth=true only for special environments that cannot support pairing.
     - First run may return "pairing required" once; approve the pending pairing request in OpenClaw, then retry.
     Do NOT use /v1/responses or /hooks/* in this gateway join flow.
@@ -1120,7 +1120,7 @@ export function buildInviteOnboardingTextDocument(
     - claimApiKeyPath
 
     ## Step 2: Wait for board approval
-    The board approves the join request in Ai Company before key claim is allowed.
+    The board approves the join request in AiCompany before key claim is allowed.
 
     ## Step 3: Claim API key (one-time)
     ${
@@ -1156,7 +1156,7 @@ export function buildInviteOnboardingTextDocument(
     - claim secrets are single-use
     - claim fails before board approval
 
-    ## Step 4: Install Ai Company skill in OpenClaw
+    ## Step 4: Install AiCompany skill in OpenClaw
     GET ${onboarding.skill.url}
     Install path: ${onboarding.skill.installPath}
 
@@ -1168,7 +1168,7 @@ export function buildInviteOnboardingTextDocument(
     ## Connectivity guidance
     ${
       onboarding.connectivity?.guidance ??
-      "Ensure Ai Company is reachable from your OpenClaw runtime."
+      "Ensure AiCompany is reachable from your OpenClaw runtime."
     }
   `);
 
@@ -1181,7 +1181,7 @@ export function buildInviteOnboardingTextDocument(
     : [];
 
   if (connectionCandidates.length > 0) {
-    lines.push("## Suggested Ai Company base URLs to try");
+    lines.push("## Suggested AiCompany base URLs to try");
     for (const candidate of connectionCandidates) {
       lines.push(`- ${candidate}`);
     }
@@ -1194,7 +1194,7 @@ export function buildInviteOnboardingTextDocument(
       If none are reachable: ask your human operator for a reachable hostname/address and help them update network configuration.
       For authenticated/private mode, they may need:
       - pnpm aicompany allowed-hostname <host>
-      - then restart Ai Company and retry onboarding.
+      - then restart AiCompany and retry onboarding.
     `);
   }
 

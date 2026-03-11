@@ -21,13 +21,13 @@ function expandHomePrefix(value: string): string {
   return value;
 }
 
-function resolveAi CompanyHomeDir(): string {
+function resolveAiCompanyHomeDir(): string {
   const envHome = process.env.AICOMPANY_HOME?.trim();
   if (envHome) return path.resolve(expandHomePrefix(envHome));
   return path.resolve(os.homedir(), ".aicompany");
 }
 
-function resolveAi CompanyInstanceId(): string {
+function resolveAiCompanyInstanceId(): string {
   const raw = process.env.AICOMPANY_INSTANCE_ID?.trim() || "default";
   if (!/^[a-zA-Z0-9_-]+$/.test(raw)) {
     throw new Error(`Invalid AICOMPANY_INSTANCE_ID '${raw}'.`);
@@ -36,7 +36,7 @@ function resolveAi CompanyInstanceId(): string {
 }
 
 function resolveDefaultConfigPath(): string {
-  return path.resolve(resolveAi CompanyHomeDir(), "instances", resolveAi CompanyInstanceId(), "config.json");
+  return path.resolve(resolveAiCompanyHomeDir(), "instances", resolveAiCompanyInstanceId(), "config.json");
 }
 
 function readConfig(configPath: string): PartialConfig | null {
@@ -73,7 +73,7 @@ function resolveConnectionString(config: PartialConfig | null): string {
 }
 
 function resolveDefaultBackupDir(): string {
-  return path.resolve(resolveAi CompanyHomeDir(), "instances", resolveAi CompanyInstanceId(), "data", "backups");
+  return path.resolve(resolveAiCompanyHomeDir(), "instances", resolveAiCompanyInstanceId(), "data", "backups");
 }
 
 function resolveBackupDir(config: PartialConfig | null): string {

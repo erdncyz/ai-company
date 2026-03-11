@@ -1,9 +1,9 @@
 import * as p from "@clack/prompts";
 import type { LoggingConfig } from "../config/schema.js";
-import { resolveDefaultLogsDir, resolveAi CompanyInstanceId } from "../config/home.js";
+import { resolveDefaultLogsDir, resolveAiCompanyInstanceId } from "../config/home.js";
 
 export async function promptLogging(): Promise<LoggingConfig> {
-  const defaultLogDir = resolveDefaultLogsDir(resolveAi CompanyInstanceId());
+  const defaultLogDir = resolveDefaultLogsDir(resolveAiCompanyInstanceId());
   const mode = await p.select({
     message: "Logging mode",
     options: [

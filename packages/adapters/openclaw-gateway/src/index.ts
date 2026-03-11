@@ -8,12 +8,12 @@ export const agentConfigurationDoc = `# openclaw_gateway agent configuration
 Adapter: openclaw_gateway
 
 Use when:
-- You want Ai Company to invoke OpenClaw over the Gateway WebSocket protocol.
+- You want AiCompany to invoke OpenClaw over the Gateway WebSocket protocol.
 - You want native gateway auth/connect semantics instead of HTTP /v1/responses or /hooks/*.
 
 Don't use when:
 - You only expose OpenClaw HTTP endpoints.
-- Your deployment does not permit outbound WebSocket access from the Ai Company server.
+- Your deployment does not permit outbound WebSocket access from the AiCompany server.
 
 Core fields:
 - url (string, required): OpenClaw gateway WebSocket URL (ws:// or wss://)
@@ -31,20 +31,20 @@ Gateway connect identity fields:
 
 Request behavior fields:
 - payloadTemplate (object, optional): additional fields merged into gateway agent params
-- workspaceRuntime (object, optional): desired runtime service intents; Ai Company forwards these in a standardized aicompany.workspaceRuntime block for remote execution environments
+- workspaceRuntime (object, optional): desired runtime service intents; AiCompany forwards these in a standardized aicompany.workspaceRuntime block for remote execution environments
 - timeoutSec (number, optional): adapter timeout in seconds (default 120)
 - waitTimeoutMs (number, optional): agent.wait timeout override (default timeoutSec * 1000)
 - autoPairOnFirstConnect (boolean, optional): on first "pairing required", attempt device.pair.list/device.pair.approve via shared auth, then retry once (default true)
-- aicompanyApiUrl (string, optional): absolute Ai Company base URL advertised in wake text
+- aicompanyApiUrl (string, optional): absolute AiCompany base URL advertised in wake text
 
 Session routing fields:
 - sessionKeyStrategy (string, optional): issue (default), fixed, or run
 - sessionKey (string, optional): fixed session key when strategy=fixed (default aicompany)
 
 Standard outbound payload additions:
-- aicompany (object): standardized Ai Company context added to every gateway agent request
+- aicompany (object): standardized AiCompany context added to every gateway agent request
 - aicompany.workspace (object, optional): resolved execution workspace for this run
-- aicompany.workspaces (array, optional): additional workspace hints Ai Company exposed to the run
+- aicompany.workspaces (array, optional): additional workspace hints AiCompany exposed to the run
 - aicompany.workspaceRuntime (object, optional): normalized runtime service intent config for the workspace
 
 Standard result metadata supported:

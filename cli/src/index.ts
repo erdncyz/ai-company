@@ -16,16 +16,16 @@ import { registerApprovalCommands } from "./commands/client/approval.js";
 import { registerActivityCommands } from "./commands/client/activity.js";
 import { registerDashboardCommands } from "./commands/client/dashboard.js";
 import { applyDataDirOverride, type DataDirOptionLike } from "./config/data-dir.js";
-import { loadAi CompanyEnvFile } from "./config/env.js";
+import { loadAiCompanyEnvFile } from "./config/env.js";
 import { registerWorktreeCommands } from "./commands/worktree.js";
 
 const program = new Command();
 const DATA_DIR_OPTION_HELP =
-  "Ai Company data directory root (isolates state from ~/.aicompany)";
+  "AiCompany data directory root (isolates state from ~/.aicompany)";
 
 program
   .name("aicompany")
-  .description("Ai Company CLI — setup, diagnose, and configure your instance")
+  .description("AiCompany CLI — setup, diagnose, and configure your instance")
   .version("0.2.7");
 
 program.hook("preAction", (_thisCommand, actionCommand) => {
@@ -35,7 +35,7 @@ program.hook("preAction", (_thisCommand, actionCommand) => {
     hasConfigOption: optionNames.has("config"),
     hasContextOption: optionNames.has("context"),
   });
-  loadAi CompanyEnvFile(options.config);
+  loadAiCompanyEnvFile(options.config);
 });
 
 program
@@ -44,12 +44,12 @@ program
   .option("-c, --config <path>", "Path to config file")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
   .option("-y, --yes", "Accept defaults (quickstart + start immediately)", false)
-  .option("--run", "Start Ai Company immediately after saving config", false)
+  .option("--run", "Start AiCompany immediately after saving config", false)
   .action(onboard);
 
 program
   .command("doctor")
-  .description("Run diagnostic checks on your Ai Company setup")
+  .description("Run diagnostic checks on your AiCompany setup")
   .option("-c, --config <path>", "Path to config file")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
   .option("--repair", "Attempt to repair issues automatically")
@@ -97,7 +97,7 @@ program
 
 program
   .command("run")
-  .description("Bootstrap local setup (onboard + doctor) and run Ai Company")
+  .description("Bootstrap local setup (onboard + doctor) and run AiCompany")
   .option("-c, --config <path>", "Path to config file")
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
   .option("-i, --instance <id>", "Local instance id (default: default)")
@@ -115,7 +115,7 @@ heartbeat
   .option("-d, --data-dir <path>", DATA_DIR_OPTION_HELP)
   .option("--context <path>", "Path to CLI context file")
   .option("--profile <name>", "CLI context profile name")
-  .option("--api-base <url>", "Base URL for the Ai Company server API")
+  .option("--api-base <url>", "Base URL for the AiCompany server API")
   .option("--api-key <token>", "Bearer token for agent-authenticated calls")
   .option(
     "--source <source>",

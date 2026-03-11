@@ -56,7 +56,7 @@ function claudeSkillsHome(): string {
   return path.join(base, "skills");
 }
 
-async function resolveAi CompanySkillsDir(): Promise<string | null> {
+async function resolveAiCompanySkillsDir(): Promise<string | null> {
   for (const candidate of AICOMPANY_SKILLS_CANDIDATES) {
     const isDir = await fs.stat(candidate).then((s) => s.isDirectory()).catch(() => false);
     if (isDir) return candidate;
@@ -181,14 +181,14 @@ export function registerAgentCommands(program: Command): void {
     agent
       .command("local-cli")
       .description(
-        "Create an agent API key, install local Ai Company skills for Codex/Claude, and print shell exports",
+        "Create an agent API key, install local AiCompany skills for Codex/Claude, and print shell exports",
       )
       .argument("<agentRef>", "Agent ID or shortname/url-key")
       .requiredOption("-C, --company-id <id>", "Company ID")
       .option("--key-name <name>", "API key label", "local-cli")
       .option(
         "--no-install-skills",
-        "Skip installing Ai Company skills into ~/.codex/skills and ~/.claude/skills",
+        "Skip installing AiCompany skills into ~/.codex/skills and ~/.claude/skills",
       )
       .action(async (agentRef: string, opts: AgentLocalCliOptions) => {
         try {
@@ -210,10 +210,10 @@ export function registerAgentCommands(program: Command): void {
 
           const installSummaries: SkillsInstallSummary[] = [];
           if (opts.installSkills !== false) {
-            const skillsDir = await resolveAi CompanySkillsDir();
+            const skillsDir = await resolveAiCompanySkillsDir();
             if (!skillsDir) {
               throw new Error(
-                "Could not locate local Ai Company skills directory. Expected ./skills in the repo checkout.",
+                "Could not locate local AiCompany skills directory. Expected ./skills in the repo checkout.",
               );
             }
 

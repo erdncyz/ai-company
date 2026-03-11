@@ -23,7 +23,7 @@ export function agentJwtSecretCheck(configPath?: string): CheckResult {
       name: "Agent JWT secret",
       status: "warn",
       message: `AICOMPANY_AGENT_JWT_SECRET is present in ${envPath} but not loaded into environment`,
-      repairHint: `Set the value from ${envPath} in your shell before starting the Ai Company server`,
+      repairHint: `Set the value from ${envPath} in your shell before starting the AiCompany server`,
     };
   }
 

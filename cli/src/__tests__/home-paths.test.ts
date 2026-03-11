@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   describeLocalInstancePaths,
   expandHomePrefix,
-  resolveAi CompanyHomeDir,
-  resolveAi CompanyInstanceId,
+  resolveAiCompanyHomeDir,
+  resolveAiCompanyInstanceId,
 } from "../config/home.js";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -28,13 +28,13 @@ describe("home path resolution", () => {
   it("supports AICOMPANY_HOME and explicit instance ids", () => {
     process.env.AICOMPANY_HOME = "~/aicompany-home";
 
-    const home = resolveAi CompanyHomeDir();
+    const home = resolveAiCompanyHomeDir();
     expect(home).toBe(path.resolve(os.homedir(), "aicompany-home"));
-    expect(resolveAi CompanyInstanceId("dev_1")).toBe("dev_1");
+    expect(resolveAiCompanyInstanceId("dev_1")).toBe("dev_1");
   });
 
   it("rejects invalid instance ids", () => {
-    expect(() => resolveAi CompanyInstanceId("bad/id")).toThrow(/Invalid instance id/);
+    expect(() => resolveAiCompanyInstanceId("bad/id")).toThrow(/Invalid instance id/);
   });
 
   it("expands ~ prefixes", () => {

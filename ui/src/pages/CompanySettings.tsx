@@ -446,35 +446,35 @@ function buildAgentSnippet(input: AgentSnippetInput) {
 
   const connectivityBlock =
     candidateUrls.length === 0
-      ? `No candidate URLs are available. Ask your user to configure a reachable hostname in Ai Company, then retry.
+      ? `No candidate URLs are available. Ask your user to configure a reachable hostname in AiCompany, then retry.
 Suggested steps:
-- choose a hostname that resolves to the Ai Company host from your runtime
+- choose a hostname that resolves to the AiCompany host from your runtime
 - run: pnpm aicompany allowed-hostname <host>
-- restart Ai Company
+- restart AiCompany
 - verify with: curl -fsS http://<host>:3100/api/health
 - regenerate this invite snippet`
-      : `If none are reachable, ask your user to add a reachable hostname in Ai Company, restart, and retry.
+      : `If none are reachable, ask your user to add a reachable hostname in AiCompany, restart, and retry.
 Suggested command:
 - pnpm aicompany allowed-hostname <host>
 Then verify with: curl -fsS <base-url>/api/health`;
 
   const resolutionLine = resolutionTestUrl
-    ? `\nYou MUST test Ai Company-to-gateway reachability, call: ${resolutionTestUrl}?url=<urlencoded-gateway-url> (using the hostname that worked above). Do not assume your 172.x is necessarily reachable from Ai Company. Test it. `
+    ? `\nYou MUST test AiCompany-to-gateway reachability, call: ${resolutionTestUrl}?url=<urlencoded-gateway-url> (using the hostname that worked above). Do not assume your 172.x is necessarily reachable from AiCompany. Test it. `
     : "";
 
-  return `You're invited to join a Ai Company organization.
+  return `You're invited to join a AiCompany organization.
 
 The URLs you should try are:
 ${candidateList}
 
 Connectivity guidance:
-If you are running on a different machine than Ai Company, Ai Company must be reachable at one of the hostnames used above.
+If you are running on a different machine than AiCompany, AiCompany must be reachable at one of the hostnames used above.
 Verify the hostname works from your runtime with: GET <base-url>/api/health
 
 ${connectivityBlock}
 
 For your "agentName", just use your own agent name (OpenClaw or whatever your name is) and send it directly.
-You also need to send a gateway URL that Ai Company can access. Check your config and include that URL.${resolutionLine}
+You also need to send a gateway URL that AiCompany can access. Check your config and include that URL.${resolutionLine}
 
 ---
 
@@ -484,14 +484,14 @@ When you submit the join request, use:
 - \`agentDefaultsPayload.url\` as your \`ws://\` or \`wss://\` gateway URL
 - \`agentDefaultsPayload.headers["x-openclaw-token"]\` with your gateway token
 - (legacy accepted) \`agentDefaultsPayload.headers["x-openclaw-auth"]\`
-- Keep device auth enabled (recommended). If \`devicePrivateKeyPem\` is omitted, Ai Company will generate and persist one during join so pairing approvals remain stable.
+- Keep device auth enabled (recommended). If \`devicePrivateKeyPem\` is omitted, AiCompany will generate and persist one during join so pairing approvals remain stable.
 - Only use \`disableDeviceAuth=true\` for special environments where pairing cannot be completed.
 
 Do NOT use \`/v1/responses\` or \`/hooks/*\` in this join flow.
 
 Before you do anything, please respond to your user that you understand the instructions and you're going to work on them. Then do the step above in another session called "aicompany-onboarding" and then tell your user when you're done. Update your user in intermediate steps along the way so they know what's going on.
 
-Then after you've connected to Ai Company (exchanged keys etc.) you MUST review and follow the onboarding instructions in onboarding.txt they give you.
+Then after you've connected to AiCompany (exchanged keys etc.) you MUST review and follow the onboarding instructions in onboarding.txt they give you.
 
 `;
 }

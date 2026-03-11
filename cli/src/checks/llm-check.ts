@@ -1,7 +1,7 @@
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 import type { CheckResult } from "./index.js";
 
-export async function llmCheck(config: Ai CompanyConfig): Promise<CheckResult> {
+export async function llmCheck(config: AiCompanyConfig): Promise<CheckResult> {
   if (!config.llm) {
     return {
       name: "LLM provider",

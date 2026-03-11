@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { resolveAi CompanyConfigPath, resolveAi CompanyEnvPath } from "./paths.js";
+import { resolveAiCompanyConfigPath, resolveAiCompanyEnvPath } from "./paths.js";
 import type { DeploymentExposure, DeploymentMode } from "@aicompany/shared";
 
 import { parse as parseEnvFileContents } from "dotenv";
@@ -101,8 +101,8 @@ export function printStartupBanner(opts: StartupBannerOptions): void {
   const baseUrl = `http://${baseHost}:${opts.listenPort}`;
   const apiUrl = `${baseUrl}/api`;
   const uiUrl = opts.uiMode === "none" ? "disabled" : baseUrl;
-  const configPath = resolveAi CompanyConfigPath();
-  const envFilePath = resolveAi CompanyEnvPath();
+  const configPath = resolveAiCompanyConfigPath();
+  const envFilePath = resolveAiCompanyEnvPath();
   const agentJwtSecret = resolveAgentJwtSecretStatus(envFilePath);
 
   const dbMode =

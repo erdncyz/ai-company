@@ -1,7 +1,7 @@
 import { readConfigFile } from "./config-file.js";
 import { existsSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
-import { resolveAi CompanyEnvPath } from "./paths.js";
+import { resolveAiCompanyEnvPath } from "./paths.js";
 import {
   AUTH_BASE_URL_MODES,
   DEPLOYMENT_EXPOSURES,
@@ -22,7 +22,7 @@ import {
   resolveHomeAwarePath,
 } from "./home-paths.js";
 
-const AICOMPANY_ENV_FILE_PATH = resolveAi CompanyEnvPath();
+const AICOMPANY_ENV_FILE_PATH = resolveAiCompanyEnvPath();
 if (existsSync(AICOMPANY_ENV_FILE_PATH)) {
   loadDotenv({ path: AICOMPANY_ENV_FILE_PATH, override: false, quiet: true });
 }

@@ -28,11 +28,11 @@ import {
   runDatabaseRestore,
 } from "@aicompany/db";
 import type { Command } from "commander";
-import { ensureAgentJwtSecret, loadAi CompanyEnvFile, mergeAi CompanyEnvEntries, readAi CompanyEnvEntries, resolveAi CompanyEnvFile } from "../config/env.js";
+import { ensureAgentJwtSecret, loadAiCompanyEnvFile, mergeAiCompanyEnvEntries, readAiCompanyEnvEntries, resolveAiCompanyEnvFile } from "../config/env.js";
 import { expandHomePrefix } from "../config/home.js";
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 import { readConfig, resolveConfigPath, writeConfig } from "../config/store.js";
-import { printAi CompanyCliBanner } from "../utils/banner.js";
+import { printAiCompanyCliBanner } from "../utils/banner.js";
 import { resolveRuntimeLikePath } from "../utils/path-resolver.js";
 import {
   buildWorktreeConfig,
@@ -409,7 +409,7 @@ function resolveSourceConfigPath(opts: WorktreeInitOptions): string {
   return path.resolve(sourceHome, "instances", sourceInstanceId, "config.json");
 }
 
-function resolveSourceConnectionString(config: Ai CompanyConfig, envEntries: Record<string, string>, portOverride?: number): string {
+function resolveSourceConnectionString(config: AiCompanyConfig, envEntries: Record<string, string>, portOverride?: number): string {
   if (config.database.mode === "postgres") {
     const connectionString = nonEmpty(envEntries.DATABASE_URL) ?? nonEmpty(config.database.connectionString);
     if (!connectionString) {
@@ -426,7 +426,7 @@ function resolveSourceConnectionString(config: Ai CompanyConfig, envEntries: Rec
 
 export function copySeededSecretsKey(input: {
   sourceConfigPath: string;
-  sourceConfig: Ai CompanyConfig;
+  sourceConfig: AiCompanyConfig;
   sourceEnvEntries: Record<string, string>;
   targetKeyFilePath: string;
 }): void {
@@ -524,15 +524,15 @@ async function ensureEmbeddedPostgres(dataDir: string, preferredPort: number): P
 
 async function seedWorktreeDatabase(input: {
   sourceConfigPath: string;
-  sourceConfig: Ai CompanyConfig;
-  targetConfig: Ai CompanyConfig;
+  sourceConfig: AiCompanyConfig;
+  targetConfig: AiCompanyConfig;
   targetPaths: WorktreeLocalPaths;
   instanceId: string;
   seedMode: WorktreeSeedMode;
 }): Promise<SeedWorktreeDatabaseResult> {
   const seedPlan = resolveWorktreeSeedPlan(input.seedMode);
-  const sourceEnvFile = resolveAi CompanyEnvFile(input.sourceConfigPath);
-  const sourceEnvEntries = readAi CompanyEnvEntries(sourceEnvFile);
+  const sourceEnvFile = resolveAiCompanyEnvFile(input.sourceConfigPath);
+  const sourceEnvEntries = readAiCompanyEnvEntries(sourceEnvFile);
   copySeededSecretsKey({
     sourceConfigPath: input.sourceConfigPath,
     sourceConfig: input.sourceConfig,
@@ -638,9 +638,9 @@ async function runWorktreeInit(opts: WorktreeInitOptions): Promise<void> {
   });
 
   writeConfig(targetConfig, paths.configPath);
-  mergeAi CompanyEnvEntries(buildWorktreeEnvEntries(paths), paths.envPath);
+  mergeAiCompanyEnvEntries(buildWorktreeEnvEntries(paths), paths.envPath);
   ensureAgentJwtSecret(paths.configPath);
-  loadAi CompanyEnvFile(paths.configPath);
+  loadAiCompanyEnvFile(paths.configPath);
   const copiedGitHooks = copyGitHooksToWorktreeGitDir(cwd);
 
   let seedSummary: string | null = null;
@@ -692,19 +692,19 @@ async function runWorktreeInit(opts: WorktreeInitOptions): Promise<void> {
   }
   p.outro(
     pc.green(
-      `Worktree ready. Run Ai Company inside this repo and the CLI/server will use ${paths.instanceId} automatically.`,
+      `Worktree ready. Run AiCompany inside this repo and the CLI/server will use ${paths.instanceId} automatically.`,
     ),
   );
 }
 
 export async function worktreeInitCommand(opts: WorktreeInitOptions): Promise<void> {
-  printAi CompanyCliBanner();
+  printAiCompanyCliBanner();
   p.intro(pc.bgCyan(pc.black(" aicompany worktree init ")));
   await runWorktreeInit(opts);
 }
 
 export async function worktreeMakeCommand(nameArg: string, opts: WorktreeMakeOptions): Promise<void> {
-  printAi CompanyCliBanner();
+  printAiCompanyCliBanner();
   p.intro(pc.bgCyan(pc.black(" aicompany worktree:make ")));
 
   const name = resolveWorktreeMakeName(nameArg);
@@ -750,8 +750,8 @@ export async function worktreeMakeCommand(nameArg: string, opts: WorktreeMakeOpt
 
 export async function worktreeEnvCommand(opts: WorktreeEnvOptions): Promise<void> {
   const configPath = resolveConfigPath(opts.config);
-  const envPath = resolveAi CompanyEnvFile(configPath);
-  const envEntries = readAi CompanyEnvEntries(envPath);
+  const envPath = resolveAiCompanyEnvFile(configPath);
+  const envEntries = readAiCompanyEnvEntries(envPath);
   const out = {
     AICOMPANY_CONFIG: configPath,
     ...(envEntries.AICOMPANY_HOME ? { AICOMPANY_HOME: envEntries.AICOMPANY_HOME } : {}),
@@ -769,11 +769,11 @@ export async function worktreeEnvCommand(opts: WorktreeEnvOptions): Promise<void
 }
 
 export function registerWorktreeCommands(program: Command): void {
-  const worktree = program.command("worktree").description("Worktree-local Ai Company instance helpers");
+  const worktree = program.command("worktree").description("Worktree-local AiCompany instance helpers");
 
   program
     .command("worktree:make")
-    .description("Create ~/NAME as a git worktree, then initialize an isolated Ai Company instance inside it")
+    .description("Create ~/NAME as a git worktree, then initialize an isolated AiCompany instance inside it")
     .argument("<name>", "Worktree directory and branch name (created at ~/NAME)")
     .option("--instance <id>", "Explicit isolated instance id")
     .option("--home <path>", `Home root for worktree instances (default: ${DEFAULT_WORKTREE_HOME})`)
@@ -805,7 +805,7 @@ export function registerWorktreeCommands(program: Command): void {
 
   worktree
     .command("env")
-    .description("Print shell exports for the current worktree-local Ai Company instance")
+    .description("Print shell exports for the current worktree-local AiCompany instance")
     .option("-c, --config <path>", "Path to config file")
     .option("--json", "Print JSON instead of shell exports")
     .action(worktreeEnvCommand);

@@ -20,7 +20,7 @@ describe("cursor local adapter skill injection", () => {
     cleanupDirs.clear();
   });
 
-  it("links missing Ai Company skills into Cursor skills home", async () => {
+  it("links missing AiCompany skills into Cursor skills home", async () => {
     const skillsDir = await makeTempDir("aicompany-cursor-skills-src-");
     const skillsHome = await makeTempDir("aicompany-cursor-skills-home-");
     cleanupDirs.add(skillsDir);

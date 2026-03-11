@@ -11,13 +11,13 @@ function expandHomePrefix(value: string): string {
   return value;
 }
 
-export function resolveAi CompanyHomeDir(): string {
+export function resolveAiCompanyHomeDir(): string {
   const envHome = process.env.AICOMPANY_HOME?.trim();
   if (envHome) return path.resolve(expandHomePrefix(envHome));
   return path.resolve(os.homedir(), ".aicompany");
 }
 
-export function resolveAi CompanyInstanceId(): string {
+export function resolveAiCompanyInstanceId(): string {
   const raw = process.env.AICOMPANY_INSTANCE_ID?.trim() || DEFAULT_INSTANCE_ID;
   if (!INSTANCE_ID_RE.test(raw)) {
     throw new Error(`Invalid AICOMPANY_INSTANCE_ID '${raw}'.`);
@@ -25,32 +25,32 @@ export function resolveAi CompanyInstanceId(): string {
   return raw;
 }
 
-export function resolveAi CompanyInstanceRoot(): string {
-  return path.resolve(resolveAi CompanyHomeDir(), "instances", resolveAi CompanyInstanceId());
+export function resolveAiCompanyInstanceRoot(): string {
+  return path.resolve(resolveAiCompanyHomeDir(), "instances", resolveAiCompanyInstanceId());
 }
 
 export function resolveDefaultConfigPath(): string {
-  return path.resolve(resolveAi CompanyInstanceRoot(), "config.json");
+  return path.resolve(resolveAiCompanyInstanceRoot(), "config.json");
 }
 
 export function resolveDefaultEmbeddedPostgresDir(): string {
-  return path.resolve(resolveAi CompanyInstanceRoot(), "db");
+  return path.resolve(resolveAiCompanyInstanceRoot(), "db");
 }
 
 export function resolveDefaultLogsDir(): string {
-  return path.resolve(resolveAi CompanyInstanceRoot(), "logs");
+  return path.resolve(resolveAiCompanyInstanceRoot(), "logs");
 }
 
 export function resolveDefaultSecretsKeyFilePath(): string {
-  return path.resolve(resolveAi CompanyInstanceRoot(), "secrets", "master.key");
+  return path.resolve(resolveAiCompanyInstanceRoot(), "secrets", "master.key");
 }
 
 export function resolveDefaultStorageDir(): string {
-  return path.resolve(resolveAi CompanyInstanceRoot(), "data", "storage");
+  return path.resolve(resolveAiCompanyInstanceRoot(), "data", "storage");
 }
 
 export function resolveDefaultBackupDir(): string {
-  return path.resolve(resolveAi CompanyInstanceRoot(), "data", "backups");
+  return path.resolve(resolveAiCompanyInstanceRoot(), "data", "backups");
 }
 
 export function resolveDefaultAgentWorkspaceDir(agentId: string): string {
@@ -58,7 +58,7 @@ export function resolveDefaultAgentWorkspaceDir(agentId: string): string {
   if (!PATH_SEGMENT_RE.test(trimmed)) {
     throw new Error(`Invalid agent id for workspace path '${agentId}'.`);
   }
-  return path.resolve(resolveAi CompanyInstanceRoot(), "workspaces", trimmed);
+  return path.resolve(resolveAiCompanyInstanceRoot(), "workspaces", trimmed);
 }
 
 export function resolveHomeAwarePath(value: string): string {

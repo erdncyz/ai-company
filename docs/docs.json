@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "Ai Company",
+  "name": "AiCompany",
   "description": "The control plane for autonomous AI companies",
   "theme": "mint",
   "colors": {

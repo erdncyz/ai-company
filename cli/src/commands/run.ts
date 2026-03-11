@@ -6,14 +6,14 @@ import pc from "picocolors";
 import { bootstrapCeoInvite } from "./auth-bootstrap-ceo.js";
 import { onboard } from "./onboard.js";
 import { doctor } from "./doctor.js";
-import { loadAi CompanyEnvFile } from "../config/env.js";
+import { loadAiCompanyEnvFile } from "../config/env.js";
 import { configExists, resolveConfigPath } from "../config/store.js";
-import type { Ai CompanyConfig } from "../config/schema.js";
+import type { AiCompanyConfig } from "../config/schema.js";
 import { readConfig } from "../config/store.js";
 import {
   describeLocalInstancePaths,
-  resolveAi CompanyHomeDir,
-  resolveAi CompanyInstanceId,
+  resolveAiCompanyHomeDir,
+  resolveAiCompanyInstanceId,
 } from "../config/home.js";
 
 interface RunOptions {
@@ -31,10 +31,10 @@ interface StartedServer {
 }
 
 export async function runCommand(opts: RunOptions): Promise<void> {
-  const instanceId = resolveAi CompanyInstanceId(opts.instance);
+  const instanceId = resolveAiCompanyInstanceId(opts.instance);
   process.env.AICOMPANY_INSTANCE_ID = instanceId;
 
-  const homeDir = resolveAi CompanyHomeDir();
+  const homeDir = resolveAiCompanyHomeDir();
   fs.mkdirSync(homeDir, { recursive: true });
 
   const paths = describeLocalInstancePaths(instanceId);
@@ -42,7 +42,7 @@ export async function runCommand(opts: RunOptions): Promise<void> {
 
   const configPath = resolveConfigPath(opts.config);
   process.env.AICOMPANY_CONFIG = configPath;
-  loadAi CompanyEnvFile(configPath);
+  loadAiCompanyEnvFile(configPath);
 
   p.intro(pc.bgCyan(pc.black(" aicompany run ")));
   p.log.message(pc.dim(`Home: ${paths.homeDir}`));
@@ -78,7 +78,7 @@ export async function runCommand(opts: RunOptions): Promise<void> {
     process.exit(1);
   }
 
-  p.log.step("Starting Ai Company server...");
+  p.log.step("Starting AiCompany server...");
   const startedServer = await importServerEntry();
 
   if (shouldGenerateBootstrapInviteAfterStart(config)) {
@@ -92,7 +92,7 @@ export async function runCommand(opts: RunOptions): Promise<void> {
 }
 
 function resolveBootstrapInviteBaseUrl(
-  config: Ai CompanyConfig,
+  config: AiCompanyConfig,
   startedServer: StartedServer,
 ): string {
   const explicitBaseUrl =
@@ -165,26 +165,26 @@ async function importServerEntry(): Promise<StartedServer> {
     const missingServerEntrypoint = !missingSpecifier || missingSpecifier === "@aicompany/server";
     if (isModuleNotFoundError(err) && missingServerEntrypoint) {
       throw new Error(
-        `Could not locate a Ai Company server entrypoint.\n` +
+        `Could not locate a AiCompany server entrypoint.\n` +
           `Tried: ${devEntry}, @aicompany/server\n` +
           `${formatError(err)}`,
       );
     }
     throw new Error(
-      `Ai Company server failed to start.\n` +
+      `AiCompany server failed to start.\n` +
         `${formatError(err)}`,
     );
   }
 }
 
-function shouldGenerateBootstrapInviteAfterStart(config: Ai CompanyConfig): boolean {
+function shouldGenerateBootstrapInviteAfterStart(config: AiCompanyConfig): boolean {
   return config.server.deploymentMode === "authenticated" && config.database.mode === "embedded-postgres";
 }
 
 async function startServerFromModule(mod: unknown, label: string): Promise<StartedServer> {
   const startServer = (mod as { startServer?: () => Promise<StartedServer> }).startServer;
   if (typeof startServer !== "function") {
-    throw new Error(`Ai Company server entrypoint did not export startServer(): ${label}`);
+    throw new Error(`AiCompany server entrypoint did not export startServer(): ${label}`);
   }
   return await startServer();
 }

@@ -1,10 +1,10 @@
 import * as p from "@clack/prompts";
 import type { SecretProvider } from "@aicompany/shared";
 import type { SecretsConfig } from "../config/schema.js";
-import { resolveDefaultSecretsKeyFilePath, resolveAi CompanyInstanceId } from "../config/home.js";
+import { resolveDefaultSecretsKeyFilePath, resolveAiCompanyInstanceId } from "../config/home.js";
 
 function defaultKeyFilePath(): string {
-  return resolveDefaultSecretsKeyFilePath(resolveAi CompanyInstanceId());
+  return resolveDefaultSecretsKeyFilePath(resolveAiCompanyInstanceId());
 }
 
 export function defaultSecretsConfig(): SecretsConfig {

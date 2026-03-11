@@ -1,9 +1,9 @@
 import * as p from "@clack/prompts";
 import type { StorageConfig } from "../config/schema.js";
-import { resolveDefaultStorageDir, resolveAi CompanyInstanceId } from "../config/home.js";
+import { resolveDefaultStorageDir, resolveAiCompanyInstanceId } from "../config/home.js";
 
 function defaultStorageBaseDir(): string {
-  return resolveDefaultStorageDir(resolveAi CompanyInstanceId());
+  return resolveDefaultStorageDir(resolveAiCompanyInstanceId());
 }
 
 export function defaultStorageConfig(): StorageConfig {

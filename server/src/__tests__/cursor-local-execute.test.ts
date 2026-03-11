@@ -108,9 +108,9 @@ describe("cursor execute", () => {
           "AICOMPANY_RUN_ID",
         ]),
       );
-      expect(capture.prompt).toContain("Ai Company runtime note:");
+      expect(capture.prompt).toContain("AiCompany runtime note:");
       expect(capture.prompt).toContain("AICOMPANY_API_KEY");
-      expect(invocationPrompt).toContain("Ai Company runtime note:");
+      expect(invocationPrompt).toContain("AiCompany runtime note:");
       expect(invocationPrompt).toContain("AICOMPANY_API_URL");
     } finally {
       if (previousHome === undefined) {

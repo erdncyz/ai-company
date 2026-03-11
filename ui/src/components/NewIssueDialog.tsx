@@ -33,7 +33,7 @@ import {
   AlertTriangle,
   Tag,
   Calendar,
-  Ai Company,
+  Paperclip,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { extractProviderIdWithFallback } from "../lib/model-utils";
@@ -967,7 +967,7 @@ export function NewIssueDialog() {
             onClick={() => attachInputRef.current?.click()}
             disabled={uploadDescriptionImage.isPending}
           >
-            <Ai Company className="h-3 w-3" />
+            <Paperclip className="h-3 w-3" />
             {uploadDescriptionImage.isPending ? "Uploading..." : "Image"}
           </button>
 

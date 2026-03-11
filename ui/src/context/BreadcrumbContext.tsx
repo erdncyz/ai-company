@@ -21,10 +21,10 @@ export function BreadcrumbProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (breadcrumbs.length === 0) {
-      document.title = "Ai Company";
+      document.title = "AiCompany";
     } else {
       const parts = [...breadcrumbs].reverse().map((b) => b.label);
-      document.title = `${parts.join(" · ")} · Ai Company`;
+      document.title = `${parts.join(" · ")} · AiCompany`;
     }
   }, [breadcrumbs]);
 

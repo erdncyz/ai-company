@@ -22,7 +22,7 @@ const translations: Record<Language, Record<string, string>> = {
         "general.loading": "Loading...",
         "general.save": "Save",
         "general.cancel": "Cancel",
-        "dashboard.welcome": "Welcome to Ai Company",
+        "dashboard.welcome": "Welcome to AiCompany",
         "dashboard.subtitle": "Orchestrating your zero-human company in real-time.",
     },
     tr: {
@@ -38,7 +38,7 @@ const translations: Record<Language, Record<string, string>> = {
         "general.loading": "Yükleniyor...",
         "general.save": "Kaydet",
         "general.cancel": "İptal",
-        "dashboard.welcome": "Ai Company'ye Hoşgeldiniz",
+        "dashboard.welcome": "AiCompany'ye Hoşgeldiniz",
         "dashboard.subtitle": "Sıfır-insan şirketinizi gerçek zamanlı yönetin.",
     }
 };

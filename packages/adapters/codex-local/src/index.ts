@@ -40,7 +40,7 @@ Operational fields:
 
 Notes:
 - Prompts are piped via stdin (Codex receives "-" prompt argument).
-- Ai Company auto-injects local skills into Codex personal skills dir ("$CODEX_HOME/skills" or "~/.codex/skills") when missing, so Codex can discover "$aicompany" and related skills.
+- AiCompany auto-injects local skills into Codex personal skills dir ("$CODEX_HOME/skills" or "~/.codex/skills") when missing, so Codex can discover "$aicompany" and related skills.
 - Some model/tool combinations reject certain effort levels (for example minimal with web search enabled).
-- When Ai Company realizes a workspace/runtime for a run, it injects AICOMPANY_WORKSPACE_* and AICOMPANY_RUNTIME_* env vars for agent-side tooling.
+- When AiCompany realizes a workspace/runtime for a run, it injects AICOMPANY_WORKSPACE_* and AICOMPANY_RUNTIME_* env vars for agent-side tooling.
 `;

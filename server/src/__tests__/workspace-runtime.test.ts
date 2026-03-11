@@ -23,7 +23,7 @@ async function createTempRepo() {
   const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aicompany-worktree-repo-"));
   await runGit(repoRoot, ["init"]);
   await runGit(repoRoot, ["config", "user.email", "aicompany@example.com"]);
-  await runGit(repoRoot, ["config", "user.name", "Ai Company Test"]);
+  await runGit(repoRoot, ["config", "user.name", "AiCompany Test"]);
   await fs.writeFile(path.join(repoRoot, "README.md"), "hello\n", "utf8");
   await runGit(repoRoot, ["add", "README.md"]);
   await runGit(repoRoot, ["commit", "-m", "Initial commit"]);

@@ -51,7 +51,7 @@ export const agentConfigurationDoc = `# cursor agent configuration
 Adapter: cursor
 
 Use when:
-- You want Ai Company to run Cursor Agent CLI locally as the agent runtime
+- You want AiCompany to run Cursor Agent CLI locally as the agent runtime
 - You want Cursor chat session resume across heartbeats via --resume
 - You want structured stream output in run logs via --output-format stream-json
 
@@ -78,6 +78,6 @@ Notes:
 - Runs are executed with: agent -p --output-format stream-json ...
 - Prompts are piped to Cursor via stdin.
 - Sessions are resumed with --resume when stored session cwd matches current cwd.
-- Ai Company auto-injects local skills into "~/.cursor/skills" when missing, so Cursor can discover "$aicompany" and related skills on local runs.
-- Ai Company auto-adds --yolo unless one of --trust/--yolo/-f is already present in extraArgs.
+- AiCompany auto-injects local skills into "~/.cursor/skills" when missing, so Cursor can discover "$aicompany" and related skills on local runs.
+- AiCompany auto-adds --yolo unless one of --trust/--yolo/-f is already present in extraArgs.
 `;
