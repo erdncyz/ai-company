@@ -11,6 +11,7 @@
   <a href="docs/SETUP.md">Setup (Kurulum)</a> &middot; 
   <a href="docs/ARCHITECTURE.md">Architecture (Mimari)</a> &middot; 
   <a href="docs/AGENTS.md">Agents (Ajanlar)</a> &middot; 
+  <a href="docs/USAGE_GUIDE.md">Usage Guide (Kullanım Kılavuzu)</a> &middot; 
   <a href="docs/CONTRIBUTING.md">Contributing (Katkıda Bulunma)</a>
 </div>
 
