@@ -41,6 +41,7 @@ import { issueStatusText, issueStatusTextDefault, priorityColor, priorityColorDe
 import { MarkdownEditor, type MarkdownEditorRef, type MentionOption } from "./MarkdownEditor";
 import { AgentIcon } from "./AgentIconPicker";
 import { InlineEntitySelector, type InlineEntityOption } from "./InlineEntitySelector";
+import { useLanguage } from "../context/LanguageContext";
 
 const DRAFT_KEY = "aicompany:issue-draft";
 const DEBOUNCE_MS = 800;
@@ -165,6 +166,7 @@ const priorities = [
 ];
 
 export function NewIssueDialog() {
+  const { t } = useLanguage();
   const { newIssueOpen, newIssueDefaults, closeNewIssue } = useDialog();
   const { companies, selectedCompanyId, selectedCompany } = useCompany();
   const queryClient = useQueryClient();
@@ -433,8 +435,8 @@ export function NewIssueDialog() {
       : null;
     const executionWorkspaceSettings = executionWorkspacePolicy?.enabled
       ? {
-          mode: useIsolatedExecutionWorkspace ? "isolated" : "project_primary",
-        }
+        mode: useIsolatedExecutionWorkspace ? "isolated" : "project_primary",
+      }
       : null;
     createIssue.mutate({
       companyId: effectiveCompanyId,
@@ -487,13 +489,13 @@ export function NewIssueDialog() {
         ? "Codex options"
         : assigneeAdapterType === "opencode_local"
           ? "OpenCode options"
-        : "Agent options";
+          : "Agent options";
   const thinkingEffortOptions =
     assigneeAdapterType === "codex_local"
       ? ISSUE_THINKING_EFFORT_OPTIONS.codex_local
       : assigneeAdapterType === "opencode_local"
         ? ISSUE_THINKING_EFFORT_OPTIONS.opencode_local
-      : ISSUE_THINKING_EFFORT_OPTIONS.claude_local;
+        : ISSUE_THINKING_EFFORT_OPTIONS.claude_local;
   const recentAssigneeIds = useMemo(() => getRecentAssigneeIds(), [newIssueOpen]);
   const assigneeOptions = useMemo<InlineEntityOption[]>(
     () =>
@@ -570,7 +572,7 @@ export function NewIssueDialog() {
         showCloseButton={false}
         aria-describedby={undefined}
         className={cn(
-          "p-0 gap-0 flex flex-col max-h-[calc(100dvh-2rem)]",
+          "p-0 gap-0 flex flex-col max-h-[calc(100dvh-2rem)] bg-white border border-zinc-200 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.15)] overflow-hidden rounded-2xl",
           expanded
             ? "sm:max-w-2xl h-[calc(100dvh-2rem)]"
             : "sm:max-w-lg"
@@ -596,15 +598,15 @@ export function NewIssueDialog() {
               <PopoverTrigger asChild>
                 <button
                   className={cn(
-                    "px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer hover:opacity-80 transition-opacity",
-                    !dialogCompany?.brandColor && "bg-muted",
+                    "px-2 py-0.5 rounded-md text-[10px] font-bold tracking-tight cursor-pointer hover:opacity-90 active:scale-95 transition-all shadow-sm",
+                    !dialogCompany?.brandColor && "bg-zinc-100 text-zinc-600",
                   )}
                   style={
                     dialogCompany?.brandColor
                       ? {
-                          backgroundColor: dialogCompany.brandColor,
-                          color: getContrastTextColor(dialogCompany.brandColor),
-                        }
+                        backgroundColor: dialogCompany.brandColor,
+                        color: getContrastTextColor(dialogCompany.brandColor),
+                      }
                       : undefined
                   }
                 >
@@ -632,9 +634,9 @@ export function NewIssueDialog() {
                       style={
                         c.brandColor
                           ? {
-                              backgroundColor: c.brandColor,
-                              color: getContrastTextColor(c.brandColor),
-                            }
+                            backgroundColor: c.brandColor,
+                            color: getContrastTextColor(c.brandColor),
+                          }
                           : undefined
                       }
                     >
@@ -645,8 +647,8 @@ export function NewIssueDialog() {
                 ))}
               </PopoverContent>
             </Popover>
-            <span className="text-muted-foreground/60">&rsaquo;</span>
-            <span>New issue</span>
+            <ChevronRight className="h-3 w-3 text-zinc-300" />
+            <span className="font-medium text-zinc-900">{t("issues.newIssue")}</span>
           </div>
           <div className="flex items-center gap-1">
             <Button
@@ -671,8 +673,8 @@ export function NewIssueDialog() {
         {/* Title */}
         <div className="px-4 pt-4 pb-2 shrink-0">
           <textarea
-            className="w-full text-lg font-semibold bg-transparent outline-none resize-none overflow-hidden placeholder:text-muted-foreground/50"
-            placeholder="Issue title"
+            className="w-full text-xl font-bold bg-transparent outline-none resize-none overflow-hidden placeholder:text-zinc-300 leading-tight focus:ring-0 p-0"
+            placeholder={t("issues.form.titlePlaceholder")}
             rows={1}
             value={title}
             onChange={(e) => {
@@ -697,16 +699,16 @@ export function NewIssueDialog() {
         <div className="px-4 pb-2 shrink-0">
           <div className="overflow-x-auto overscroll-x-contain">
             <div className="inline-flex items-center gap-2 text-sm text-muted-foreground flex-wrap sm:flex-nowrap sm:min-w-max">
-              <span>For</span>
+              <span>{t("issues.form.for")}</span>
               <InlineEntitySelector
                 ref={assigneeSelectorRef}
                 value={assigneeId}
                 options={assigneeOptions}
-                placeholder="Assignee"
+                placeholder={t("issues.form.assignee")}
                 disablePortal
-                noneLabel="No assignee"
-                searchPlaceholder="Search assignees..."
-                emptyMessage="No assignees found."
+                noneLabel={t("issues.noAssignee")}
+                searchPlaceholder={t("issues.form.searchAssignees")}
+                emptyMessage={t("issues.form.noAssignees")}
                 onChange={(id) => { if (id) trackRecentAssignee(id); setAssigneeId(id); }}
                 onConfirm={() => {
                   projectSelectorRef.current?.focus();
@@ -718,7 +720,7 @@ export function NewIssueDialog() {
                       <span className="truncate">{option.label}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Assignee</span>
+                    <span className="text-muted-foreground">{t("issues.form.assignee")}</span>
                   )
                 }
                 renderOption={(option) => {
@@ -732,16 +734,16 @@ export function NewIssueDialog() {
                   );
                 }}
               />
-              <span>in</span>
+              <span>{t("issues.form.in")}</span>
               <InlineEntitySelector
                 ref={projectSelectorRef}
                 value={projectId}
                 options={projectOptions}
-                placeholder="Project"
+                placeholder={t("issues.form.project")}
                 disablePortal
-                noneLabel="No project"
-                searchPlaceholder="Search projects..."
-                emptyMessage="No projects found."
+                noneLabel={t("issues.form.noProject")}
+                searchPlaceholder={t("issues.form.searchProjects")}
+                emptyMessage={t("issues.form.noProjects")}
                 onChange={handleProjectChange}
                 onConfirm={() => {
                   descriptionEditorRef.current?.focus();
@@ -756,7 +758,7 @@ export function NewIssueDialog() {
                       <span className="truncate">{option.label}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Project</span>
+                    <span className="text-muted-foreground">{t("issues.form.project")}</span>
                   )
                 }
                 renderOption={(option) => {
@@ -821,16 +823,16 @@ export function NewIssueDialog() {
                   <InlineEntitySelector
                     value={assigneeModelOverride}
                     options={modelOverrideOptions}
-                    placeholder="Default model"
+                    placeholder={t("issues.form.defaultModel")}
                     disablePortal
-                    noneLabel="Default model"
-                    searchPlaceholder="Search models..."
-                    emptyMessage="No models found."
+                    noneLabel={t("issues.form.defaultModel")}
+                    searchPlaceholder={t("issues.form.searchModels")}
+                    emptyMessage={t("issues.form.noModels")}
                     onChange={setAssigneeModelOverride}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-xs text-muted-foreground">Thinking effort</div>
+                  <div className="text-xs text-muted-foreground">{t("issues.form.thinkingEffort")}</div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {thinkingEffortOptions.map((option) => (
                       <button
@@ -876,7 +878,7 @@ export function NewIssueDialog() {
             ref={descriptionEditorRef}
             value={description}
             onChange={setDescription}
-            placeholder="Add description..."
+            placeholder={t("issues.form.addDescription")}
             bordered={false}
             mentions={mentionOptions}
             contentClassName={cn("text-sm text-muted-foreground pb-12", expanded ? "min-h-[220px]" : "min-h-[120px]")}
@@ -892,7 +894,7 @@ export function NewIssueDialog() {
           {/* Status chip */}
           <Popover open={statusOpen} onOpenChange={setStatusOpen}>
             <PopoverTrigger asChild>
-              <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent/50 transition-colors">
+              <button className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm">
                 <CircleDot className={cn("h-3 w-3", currentStatus.color)} />
                 {currentStatus.label}
               </button>
@@ -917,7 +919,7 @@ export function NewIssueDialog() {
           {/* Priority chip */}
           <Popover open={priorityOpen} onOpenChange={setPriorityOpen}>
             <PopoverTrigger asChild>
-              <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent/50 transition-colors">
+              <button className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm">
                 {currentPriority ? (
                   <>
                     <currentPriority.icon className={cn("h-3 w-3", currentPriority.color)} />
@@ -926,7 +928,7 @@ export function NewIssueDialog() {
                 ) : (
                   <>
                     <Minus className="h-3 w-3 text-muted-foreground" />
-                    Priority
+                    {t("issues.priority")}
                   </>
                 )}
               </button>
@@ -949,9 +951,9 @@ export function NewIssueDialog() {
           </Popover>
 
           {/* Labels chip (placeholder) */}
-          <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent/50 transition-colors text-muted-foreground">
+          <button className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-400 hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm">
             <Tag className="h-3 w-3" />
-            Labels
+            {t("issues.labels")}
           </button>
 
           {/* Attach image chip */}
@@ -963,51 +965,52 @@ export function NewIssueDialog() {
             onChange={handleAttachImage}
           />
           <button
-            className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent/50 transition-colors text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-400 hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm"
             onClick={() => attachInputRef.current?.click()}
             disabled={uploadDescriptionImage.isPending}
           >
             <Paperclip className="h-3 w-3" />
-            {uploadDescriptionImage.isPending ? "Uploading..." : "Image"}
+            {uploadDescriptionImage.isPending ? t("issues.form.uploading") : t("issues.form.image")}
           </button>
 
           {/* More (dates) */}
           <Popover open={moreOpen} onOpenChange={setMoreOpen}>
             <PopoverTrigger asChild>
-              <button className="inline-flex items-center justify-center rounded-md border border-border p-1 text-xs hover:bg-accent/50 transition-colors text-muted-foreground">
-                <MoreHorizontal className="h-3 w-3" />
+              <button className="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-white p-1.5 text-xs hover:bg-zinc-50 hover:border-zinc-300 transition-all shadow-sm text-zinc-400">
+                <MoreHorizontal className="h-3.5 w-3.5" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-44 p-1" align="start">
               <button className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 text-muted-foreground">
                 <Calendar className="h-3 w-3" />
-                Start date
+                {t("issues.form.startDate")}
               </button>
               <button className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 text-muted-foreground">
                 <Calendar className="h-3 w-3" />
-                Due date
+                {t("issues.form.dueDate")}
               </button>
             </PopoverContent>
           </Popover>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-border shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-zinc-100 bg-zinc-50/30 shrink-0">
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground"
+            className="text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-all font-medium rounded-lg px-4"
             onClick={discardDraft}
             disabled={!hasDraft && !loadDraft()}
           >
-            Discard Draft
+            {t("issues.form.discardDraft")}
           </Button>
           <Button
             size="sm"
             disabled={!title.trim() || createIssue.isPending}
             onClick={handleSubmit}
+            className="bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-all font-semibold rounded-lg px-6"
           >
-            {createIssue.isPending ? "Creating..." : "Create Issue"}
+            {createIssue.isPending ? t("issues.form.creating") : t("issues.form.createIssue")}
           </Button>
         </div>
       </DialogContent>

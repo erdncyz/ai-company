@@ -24,8 +24,8 @@ import {
   DEFAULT_CODEX_LOCAL_BYPASS_APPROVALS_AND_SANDBOX,
   DEFAULT_CODEX_LOCAL_MODEL
 } from "@aicompany/adapter-codex-local";
+import { useLanguage, type Language } from "../context/LanguageContext";
 import { DEFAULT_CURSOR_LOCAL_MODEL } from "@aicompany/adapter-cursor-local";
-import { AsciiArtAnimation } from "./AsciiArtAnimation";
 import { ChoosePathButton } from "./PathInstructionsModal";
 import { HintIcon } from "./agent-config-primitives";
 import { OpenCodeLogoIcon } from "./OpenCodeLogoIcon";
@@ -44,10 +44,12 @@ import {
   Loader2,
   FolderOpen,
   ChevronDown,
-  X
+  X,
+  Key,
+  Languages
 } from "lucide-react";
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 0 | 1 | 2 | 3 | 4;
 type AdapterType =
   | "claude_local"
   | "codex_local"
@@ -58,22 +60,31 @@ type AdapterType =
   | "http"
   | "openclaw_gateway";
 
-const DEFAULT_TASK_DESCRIPTION = `Setup yourself as the CEO. Use the ceo persona found here: [https://github.com/aicompany/companies/blob/main/default/ceo/AGENTS.md](https://github.com/aicompany/companies/blob/main/default/ceo/AGENTS.md)
+const DEFAULT_TASK_DESCRIPTION = `Setup yourself as the CEO.Use the ceo persona found here: [https://github.com/aicompany/companies/blob/main/default/ceo/AGENTS.md](https://github.com/aicompany/companies/blob/main/default/ceo/AGENTS.md)
 
-Ensure you have a folder agents/ceo and then download this AGENTS.md as well as the sibling HEARTBEAT.md, SOUL.md, and TOOLS.md. and set that AGENTS.md as the path to your agents instruction file
+  Ensure you have a folder agents / ceo and then download this AGENTS.md as well as the sibling HEARTBEAT.md, SOUL.md, and TOOLS.md.and set that AGENTS.md as the path to your agents instruction file
 
 And after you've finished that, hire yourself a Founding Engineer agent`;
 
 export function OnboardingWizard() {
   const { onboardingOpen, onboardingOptions, closeOnboarding } = useDialog();
   const { selectedCompanyId, companies, setSelectedCompanyId } = useCompany();
+  const { language, setLanguage, t } = useLanguage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const initialStep = onboardingOptions.initialStep ?? 1;
   const existingCompanyId = onboardingOptions.companyId;
 
-  const [step, setStep] = useState<Step>(initialStep);
+  const [apiKey, setApiKey] = useState("");
+
+  const [step, setStep] = useState<Step>(() => {
+    if (onboardingOptions.initialStep) return onboardingOptions.initialStep as Step;
+    const asked = localStorage.getItem("aicompany.lang_asked") === "true";
+    if (asked) return 1;
+    return 0;
+  });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [modelOpen, setModelOpen] = useState(false);
@@ -100,10 +111,16 @@ export function OnboardingWizard() {
   const [unsetAnthropicLoading, setUnsetAnthropicLoading] = useState(false);
 
   // Step 3
-  const [taskTitle, setTaskTitle] = useState("Create your CEO HEARTBEAT.md");
-  const [taskDescription, setTaskDescription] = useState(
-    DEFAULT_TASK_DESCRIPTION
-  );
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+
+  // Initialize Step 3 from translations once open
+  useEffect(() => {
+    if (onboardingOpen && !taskTitle) {
+      setTaskTitle(t("onboarding.defaultTaskTitle"));
+      setTaskDescription(t("onboarding.defaultTaskDesc"));
+    }
+  }, [onboardingOpen, t, taskTitle]);
 
   // Auto-grow textarea for task description
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -130,7 +147,8 @@ export function OnboardingWizard() {
   useEffect(() => {
     if (!onboardingOpen) return;
     const cId = onboardingOptions.companyId ?? null;
-    setStep(onboardingOptions.initialStep ?? 1);
+    const asked = localStorage.getItem("aicompany.lang_asked") === "true";
+    setStep(onboardingOptions.initialStep ?? (asked ? 1 : 0));
     setCreatedCompanyId(cId);
     setCreatedCompanyPrefix(null);
   }, [
@@ -229,7 +247,7 @@ export function OnboardingWizard() {
   }, [filteredModels, adapterType]);
 
   function reset() {
-    setStep(1);
+    setStep(localStorage.getItem("aicompany.lang_asked") === "true" ? 1 : 0);
     setLoading(false);
     setError(null);
     setCompanyName("");
@@ -241,13 +259,14 @@ export function OnboardingWizard() {
     setCommand("");
     setArgs("");
     setUrl("");
+    setApiKey("");
     setAdapterEnvResult(null);
     setAdapterEnvError(null);
     setAdapterEnvLoading(false);
     setForceUnsetAnthropicApiKey(false);
     setUnsetAnthropicLoading(false);
-    setTaskTitle("Create your CEO HEARTBEAT.md");
-    setTaskDescription(DEFAULT_TASK_DESCRIPTION);
+    setTaskTitle(t("onboarding.defaultTaskTitle"));
+    setTaskDescription(t("onboarding.defaultTaskDesc"));
     setCreatedCompanyId(null);
     setCreatedCompanyPrefix(null);
     setCreatedAgentId(null);
@@ -270,7 +289,7 @@ export function OnboardingWizard() {
           ? model || DEFAULT_CODEX_LOCAL_MODEL
           : adapterType === "cursor"
             ? model || DEFAULT_CURSOR_LOCAL_MODEL
-          : model,
+            : model,
       command,
       args,
       url,
@@ -280,11 +299,30 @@ export function OnboardingWizard() {
           ? DEFAULT_CODEX_LOCAL_BYPASS_APPROVALS_AND_SANDBOX
           : defaultCreateValues.dangerouslyBypassSandbox
     });
+
+    if (apiKey.trim()) {
+      const keyName =
+        adapterType === "claude_local"
+          ? "ANTHROPIC_API_KEY"
+          : adapterType === "cursor"
+            ? "CURSOR_API_KEY"
+            : "OPENAI_API_KEY";
+
+      const env =
+        typeof config.env === "object" &&
+          config.env !== null &&
+          !Array.isArray(config.env)
+          ? { ...(config.env as Record<string, unknown>) }
+          : {};
+      env[keyName] = { type: "plain", value: apiKey.trim() };
+      config.env = env;
+    }
+
     if (adapterType === "claude_local" && forceUnsetAnthropicApiKey) {
       const env =
         typeof config.env === "object" &&
-        config.env !== null &&
-        !Array.isArray(config.env)
+          config.env !== null &&
+          !Array.isArray(config.env)
           ? { ...(config.env as Record<string, unknown>) }
           : {};
       env.ANTHROPIC_API_KEY = { type: "plain", value: "" };
@@ -297,9 +335,7 @@ export function OnboardingWizard() {
     adapterConfigOverride?: Record<string, unknown>
   ): Promise<AdapterEnvironmentTestResult | null> {
     if (!createdCompanyId) {
-      setAdapterEnvError(
-        "Create or select a company before testing adapter environment."
-      );
+      setAdapterEnvError("Create or select a company before testing adapter environment.");
       return null;
     }
     setAdapterEnvLoading(true);
@@ -430,8 +466,8 @@ export function OnboardingWizard() {
       const config = buildAdapterConfig();
       const env =
         typeof config.env === "object" &&
-        config.env !== null &&
-        !Array.isArray(config.env)
+          config.env !== null &&
+          !Array.isArray(config.env)
           ? { ...(config.env as Record<string, unknown>) }
           : {};
       env.ANTHROPIC_API_KEY = { type: "plain", value: "" };
@@ -510,12 +546,17 @@ export function OnboardingWizard() {
   function handleKeyDown(e: React.KeyboardEvent) {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
-      if (step === 1 && companyName.trim()) handleStep1Next();
+      if (step === 0) { /* No action on Enter for language step */ }
+      else if (step === 1 && companyName.trim()) handleStep1Next();
       else if (step === 2 && agentName.trim()) handleStep2Next();
       else if (step === 3 && taskTitle.trim()) handleStep3Next();
       else if (step === 4) handleLaunch();
     }
   }
+
+  const isLastStep = step === 4;
+  const isLanguageStep = step === 0;
+  const isFirstStep = isLanguageStep || (step === 1 && localStorage.getItem("aicompany.lang_asked") === "true");
 
   if (!onboardingOpen) return null;
 
@@ -530,29 +571,29 @@ export function OnboardingWizard() {
         {/* Plain div instead of DialogOverlay — Radix's overlay wraps in
             RemoveScroll which blocks wheel events on our custom (non-DialogContent)
             scroll container. A plain div preserves the background without scroll-locking. */}
-        <div className="fixed inset-0 z-50 bg-background" />
-        <div className="fixed inset-0 z-50 flex" onKeyDown={handleKeyDown}>
+        <div className="fixed inset-0 z-50 bg-white/80 backdrop-blur-sm" />
+        <div className="fixed inset-0 z-50 flex text-zinc-950" onKeyDown={handleKeyDown}>
           {/* Close button */}
           <button
             onClick={handleClose}
             className="absolute top-4 left-4 z-10 rounded-sm p-1.5 text-muted-foreground/60 hover:text-foreground transition-colors"
           >
             <X className="h-5 w-5" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("general.cancel")}</span>
           </button>
 
-          {/* Left half — form */}
-          <div className="w-full md:w-1/2 flex flex-col overflow-y-auto">
+          {/* Center form */}
+          <div className="w-full flex flex-col overflow-y-auto bg-white">
             <div className="w-full max-w-md mx-auto my-auto px-8 py-12 shrink-0">
               {/* Progress indicators */}
               <div className="flex items-center gap-2 mb-8">
                 <Sparkles className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Get Started</span>
+                <span className="text-sm font-medium">{t("onboarding.getStarted")}</span>
                 <span className="text-sm text-muted-foreground/60">
-                  Step {step} of 4
+                  {step > 0 ? t("onboarding.stepOf").replace("{step}", String(step)) : t("onboarding.chooseLanguage")}
                 </span>
                 <div className="flex items-center gap-1.5 ml-auto">
-                  {[1, 2, 3, 4].map((s) => (
+                  {[0, 1, 2, 3, 4].map((s) => (
                     <div
                       key={s}
                       className={cn(
@@ -561,7 +602,8 @@ export function OnboardingWizard() {
                           ? "bg-green-500"
                           : s === step
                             ? "bg-foreground"
-                            : "bg-muted"
+                            : "bg-muted",
+                        s === 0 && localStorage.getItem("aicompany.lang_asked") === "true" && "bg-green-500"
                       )}
                     />
                   ))}
@@ -569,6 +611,62 @@ export function OnboardingWizard() {
               </div>
 
               {/* Step content */}
+              {step === 0 && (
+                <div className="space-y-5 text-center">
+                  <div className="mx-auto bg-muted/50 p-4 rounded-full w-fit mb-2">
+                    <Languages className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2">{t("onboarding.chooseLanguage")}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {t("onboarding.chooseLanguageDesc")}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 pt-4">
+                    <button
+                      onClick={() => {
+                        setLanguage("tr");
+                        localStorage.setItem("aicompany.lang_asked", "true");
+                        setStep(1);
+                      }}
+                      className={cn(
+                        "flex items-center justify-between p-4 rounded-lg border transition-all hover:bg-accent",
+                        language === "tr" ? "border-foreground bg-accent/50" : "border-border"
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">🇹🇷</span>
+                        <div className="text-left">
+                          <p className="font-medium">Türkçe</p>
+                          <p className="text-xs text-muted-foreground">Uygulamayı Türkçe kullanın</p>
+                        </div>
+                      </div>
+                      {language === "tr" && <Check className="h-4 w-4" />}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setLanguage("en");
+                        localStorage.setItem("aicompany.lang_asked", "true");
+                        setStep(1);
+                      }}
+                      className={cn(
+                        "flex items-center justify-between p-4 rounded-lg border transition-all hover:bg-accent",
+                        language === "en" ? "border-foreground bg-accent/50" : "border-border"
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">🇺🇸</span>
+                        <div className="text-left">
+                          <p className="font-medium">English</p>
+                          <p className="text-xs text-muted-foreground">Use the app in English</p>
+                        </div>
+                      </div>
+                      {language === "en" && <Check className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {step === 1 && (
                 <div className="space-y-5">
                   <div className="flex items-center gap-3 mb-1">
@@ -576,15 +674,15 @@ export function OnboardingWizard() {
                       <Building2 className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-medium">Name your company</h3>
+                      <h3 className="font-medium">{t("onboarding.nameCompany")}</h3>
                       <p className="text-xs text-muted-foreground">
-                        This is the organization your agents will work for.
+                        {t("onboarding.nameCompanyDesc")}
                       </p>
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">
-                      Company name
+                      {t("onboarding.companyName")}
                     </label>
                     <input
                       className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
@@ -596,11 +694,11 @@ export function OnboardingWizard() {
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">
-                      Mission / goal (optional)
+                      {t("onboarding.missionGoal")}
                     </label>
                     <textarea
                       className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50 resize-none min-h-[60px]"
-                      placeholder="What is this company trying to achieve?"
+                      placeholder={t("onboarding.missionGoalPlaceholder")}
                       value={companyGoal}
                       onChange={(e) => setCompanyGoal(e.target.value)}
                     />
@@ -615,15 +713,15 @@ export function OnboardingWizard() {
                       <Bot className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-medium">Create your first agent</h3>
+                      <h3 className="font-medium">{t("onboarding.createFirstAgent")}</h3>
                       <p className="text-xs text-muted-foreground">
-                        Choose how this agent will run tasks.
+                        {t("onboarding.chooseTasks")}
                       </p>
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">
-                      Agent name
+                      {t("onboarding.agentName")}
                     </label>
                     <input
                       className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
@@ -637,7 +735,7 @@ export function OnboardingWizard() {
                   {/* Adapter type radio cards */}
                   <div>
                     <label className="text-xs text-muted-foreground mb-2 block">
-                      Adapter type
+                      {t("onboarding.adapterType")}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       {[
@@ -645,33 +743,33 @@ export function OnboardingWizard() {
                           value: "claude_local" as const,
                           label: "Claude Code",
                           icon: Sparkles,
-                          desc: "Local Claude agent",
+                          desc: t("agents.new.claudeCodeDesc"),
                           recommended: true
                         },
                         {
                           value: "codex_local" as const,
                           label: "Codex",
                           icon: Code,
-                          desc: "Local Codex agent",
+                          desc: t("agents.new.codexDesc"),
                           recommended: true
                         },
                         {
                           value: "opencode_local" as const,
                           label: "OpenCode",
                           icon: OpenCodeLogoIcon,
-                          desc: "Local multi-provider agent"
+                          desc: t("agents.new.openCodeDesc")
                         },
                         {
                           value: "pi_local" as const,
                           label: "Pi",
                           icon: Terminal,
-                          desc: "Local Pi agent"
+                          desc: t("agents.new.piDesc")
                         },
                         {
                           value: "openclaw_gateway" as const,
                           label: "OpenClaw Gateway",
                           icon: Bot,
-                          desc: "Invoke OpenClaw via gateway protocol",
+                          desc: t("agents.new.gatewayDesc"),
                           comingSoon: true,
                           disabledLabel: "Configure OpenClaw within the App"
                         },
@@ -679,53 +777,54 @@ export function OnboardingWizard() {
                           value: "cursor" as const,
                           label: "Cursor",
                           icon: MousePointer2,
-                          desc: "Local Cursor agent"
+                          desc: t("agents.new.cursorDesc")
                         }
-                      ].map((opt) => (
-                        <button
-                          key={opt.value}
-                          disabled={!!opt.comingSoon}
-                          className={cn(
-                            "flex flex-col items-center gap-1.5 rounded-md border p-3 text-xs transition-colors relative",
-                            opt.comingSoon
-                              ? "border-border opacity-40 cursor-not-allowed"
-                              : adapterType === opt.value
-                                ? "border-foreground bg-accent"
-                                : "border-border hover:bg-accent/50"
-                          )}
-                          onClick={() => {
-                            if (opt.comingSoon) return;
-                            const nextType = opt.value as AdapterType;
-                            setAdapterType(nextType);
-                            if (nextType === "codex_local" && !model) {
-                              setModel(DEFAULT_CODEX_LOCAL_MODEL);
-                            } else if (nextType === "cursor" && !model) {
-                              setModel(DEFAULT_CURSOR_LOCAL_MODEL);
-                            }
-                            if (nextType === "opencode_local") {
-                              if (!model.includes("/")) {
-                                setModel("");
+                      ]
+                        .map((opt) => (
+                          <button
+                            key={opt.value}
+                            disabled={!!opt.comingSoon}
+                            className={cn(
+                              "flex flex-col items-center gap-1.5 rounded-md border p-3 text-xs transition-colors relative",
+                              opt.comingSoon
+                                ? "border-border opacity-40 cursor-not-allowed"
+                                : adapterType === opt.value
+                                  ? "border-foreground bg-accent"
+                                  : "border-border hover:bg-accent/50"
+                            )}
+                            onClick={() => {
+                              if (opt.comingSoon) return;
+                              const nextType = opt.value as AdapterType;
+                              setAdapterType(nextType);
+                              if (nextType === "codex_local" && !model) {
+                                setModel(DEFAULT_CODEX_LOCAL_MODEL);
+                              } else if (nextType === "cursor" && !model) {
+                                setModel(DEFAULT_CURSOR_LOCAL_MODEL);
                               }
-                              return;
-                            }
-                            setModel("");
-                          }}
-                        >
-                          {opt.recommended && (
-                            <span className="absolute -top-1.5 right-1.5 bg-green-500 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                              Recommended
+                              if (nextType === "opencode_local") {
+                                if (!model.includes("/")) {
+                                  setModel("");
+                                }
+                                return;
+                              }
+                              setModel("");
+                            }}
+                          >
+                            {opt.recommended && (
+                              <span className="absolute -top-1.5 right-1.5 bg-green-500 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
+                                {t("onboarding.recommended")}
+                              </span>
+                            )}
+                            <opt.icon className="h-4 w-4" />
+                            <span className="font-medium">{opt.label}</span>
+                            <span className="text-muted-foreground text-[10px]">
+                              {opt.comingSoon
+                                ? (opt as { disabledLabel?: string }).disabledLabel ??
+                                t("onboarding.comingSoon")
+                                : opt.desc}
                             </span>
-                          )}
-                          <opt.icon className="h-4 w-4" />
-                          <span className="font-medium">{opt.label}</span>
-                          <span className="text-muted-foreground text-[10px]">
-                            {opt.comingSoon
-                              ? (opt as { disabledLabel?: string }).disabledLabel ??
-                                "Coming soon"
-                              : opt.desc}
-                          </span>
-                        </button>
-                      ))}
+                          </button>
+                        ))}
                     </div>
                   </div>
 
@@ -735,127 +834,144 @@ export function OnboardingWizard() {
                     adapterType === "opencode_local" ||
                     adapterType === "pi_local" ||
                     adapterType === "cursor") && (
-                    <div className="space-y-3">
-                      <div>
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <label className="text-xs text-muted-foreground">
-                            Working directory
-                          </label>
-                          <HintIcon text="AiCompany works best if you create a new folder for your agents to keep their memories and stay organized. Create a new folder and put the path here." />
-                        </div>
-                        <div className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5">
-                          <FolderOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                          <input
-                            className="w-full bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/50"
-                            placeholder="/path/to/project"
-                            value={cwd}
-                            onChange={(e) => setCwd(e.target.value)}
-                          />
-                          <ChoosePathButton />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="text-xs text-muted-foreground mb-1 block">
-                          Model
-                        </label>
-                        <Popover
-                          open={modelOpen}
-                          onOpenChange={(next) => {
-                            setModelOpen(next);
-                            if (!next) setModelSearch("");
-                          }}
-                        >
-                          <PopoverTrigger asChild>
-                            <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent/50 transition-colors w-full justify-between">
-                              <span
-                                className={cn(
-                                  !model && "text-muted-foreground"
-                                )}
-                              >
-                                {selectedModel
-                                  ? selectedModel.label
-                                  : model ||
-                                    (adapterType === "opencode_local"
-                                      ? "Select model (required)"
-                                      : "Default")}
-                              </span>
-                              <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                            </button>
-                          </PopoverTrigger>
-                          <PopoverContent
-                            className="w-[var(--radix-popover-trigger-width)] p-1"
-                            align="start"
-                          >
+                      <div className="space-y-3">
+                        <div>
+                          <div className="flex items-center gap-1.5 mb-1">
+                            <label className="text-xs text-muted-foreground">
+                              {t("onboarding.workingDir")}
+                            </label>
+                            <HintIcon text={t("onboarding.workingDirHint")} />
+                          </div>
+                          <div className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5">
+                            <FolderOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                             <input
-                              className="w-full px-2 py-1.5 text-xs bg-transparent outline-none border-b border-border mb-1 placeholder:text-muted-foreground/50"
-                              placeholder="Search models..."
-                              value={modelSearch}
-                              onChange={(e) => setModelSearch(e.target.value)}
-                              autoFocus
+                              className="w-full bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/50"
+                              placeholder="/path/to/project"
+                              value={cwd}
+                              onChange={(e) => setCwd(e.target.value)}
                             />
-                            {adapterType !== "opencode_local" && (
-                              <button
-                                className={cn(
-                                  "flex items-center gap-2 w-full px-2 py-1.5 text-sm rounded hover:bg-accent/50",
-                                  !model && "bg-accent"
-                                )}
-                                onClick={() => {
-                                  setModel("");
-                                  setModelOpen(false);
-                                }}
-                              >
-                                  Default
-                                </button>
-                            )}
-                            <div className="max-h-[240px] overflow-y-auto">
-                              {groupedModels.map((group) => (
-                                <div key={group.provider} className="mb-1 last:mb-0">
-                                  {adapterType === "opencode_local" && (
-                                    <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-                                      {group.provider} ({group.entries.length})
-                                    </div>
+                            <ChoosePathButton />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-xs text-muted-foreground mb-1 block">
+                            {t("onboarding.model")}
+                          </label>
+                          <Popover
+                            open={modelOpen}
+                            onOpenChange={(next) => {
+                              setModelOpen(next);
+                              if (!next) setModelSearch("");
+                            }}
+                          >
+                            <PopoverTrigger asChild>
+                              <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm hover:bg-accent/50 transition-colors w-full justify-between">
+                                <span
+                                  className={cn(
+                                    !model && "text-muted-foreground"
                                   )}
-                                  {group.entries.map((m) => (
-                                    <button
-                                      key={m.id}
-                                      className={cn(
-                                        "flex items-center w-full px-2 py-1.5 text-sm rounded hover:bg-accent/50",
-                                        m.id === model && "bg-accent"
-                                      )}
-                                      onClick={() => {
-                                        setModel(m.id);
-                                        setModelOpen(false);
-                                      }}
-                                    >
-                                      <span className="block w-full text-left truncate" title={m.id}>
-                                        {adapterType === "opencode_local" ? extractModelName(m.id) : m.label}
-                                      </span>
-                                    </button>
-                                  ))}
-                                </div>
-                              ))}
-                            </div>
-                            {filteredModels.length === 0 && (
-                              <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                                No models discovered.
-                              </p>
-                            )}
-                          </PopoverContent>
-                        </Popover>
+                                >
+                                  {selectedModel
+                                    ? selectedModel.label
+                                    : model ||
+                                    (adapterType === "opencode_local"
+                                      ? t("onboarding.selectModelRequired")
+                                      : t("agents.new.default"))}
+                                </span>
+                                <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent
+                              className="w-[var(--radix-popover-trigger-width)] p-1"
+                              align="start"
+                            >
+                              <input
+                                className="w-full px-2 py-1.5 text-xs bg-transparent outline-none border-b border-border mb-1 placeholder:text-muted-foreground/50"
+                                placeholder={t("onboarding.searchModels")}
+                                value={modelSearch}
+                                onChange={(e) => setModelSearch(e.target.value)}
+                                autoFocus
+                              />
+                              {adapterType !== "opencode_local" && (
+                                <button
+                                  className={cn(
+                                    "flex items-center gap-2 w-full px-2 py-1.5 text-sm rounded hover:bg-accent/50",
+                                    !model && "bg-accent"
+                                  )}
+                                  onClick={() => {
+                                    setModel("");
+                                    setModelOpen(false);
+                                  }}
+                                >
+                                  {t("agents.new.default")}
+                                </button>
+                              )}
+                              <div className="max-h-[240px] overflow-y-auto">
+                                {groupedModels.map((group) => (
+                                  <div key={group.provider} className="mb-1 last:mb-0">
+                                    {adapterType === "opencode_local" && (
+                                      <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+                                        {group.provider} ({group.entries.length})
+                                      </div>
+                                    )}
+                                    {group.entries.map((m) => (
+                                      <button
+                                        key={m.id}
+                                        className={cn(
+                                          "flex items-center w-full px-2 py-1.5 text-sm rounded hover:bg-accent/50",
+                                          m.id === model && "bg-accent"
+                                        )}
+                                        onClick={() => {
+                                          setModel(m.id);
+                                          setModelOpen(false);
+                                        }}
+                                      >
+                                        <span className="block w-full text-left truncate" title={m.id}>
+                                          {adapterType === "opencode_local" ? extractModelName(m.id) : m.label}
+                                        </span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                ))}
+                              </div>
+                              {filteredModels.length === 0 && (
+                                <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                                  {t("onboarding.noModels")}
+                                </p>
+                              )}
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-1.5 mb-1">
+                            <label className="text-xs text-muted-foreground">
+                              {t("onboarding.apiKey")}
+                            </label>
+                            <HintIcon text={t("onboarding.apiKeyHint")} />
+                          </div>
+                          <div className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 focus-within:ring-1 focus-within:ring-ring transition-all">
+                            <Key className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                            <input
+                              type="password"
+                              className="w-full bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/50"
+                              placeholder={t("onboarding.apiKeyPlaceholder")}
+                              value={apiKey}
+                              onChange={(e) => setApiKey(e.target.value)}
+                            />
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
                   {isLocalAdapter && (
                     <div className="space-y-2 rounded-md border border-border p-3">
                       <div className="flex items-center justify-between gap-2">
                         <div>
                           <p className="text-xs font-medium">
-                            Adapter environment check
+                            {t("onboarding.envCheck")}
                           </p>
                           <p className="text-[11px] text-muted-foreground">
-                            Runs a live probe that asks the adapter CLI to
-                            respond with hello.
+                            {t("onboarding.envCheckDesc")}
                           </p>
                         </div>
                         <Button
@@ -865,7 +981,7 @@ export function OnboardingWizard() {
                           disabled={adapterEnvLoading}
                           onClick={() => void runAdapterEnvironmentTest()}
                         >
-                          {adapterEnvLoading ? "Testing..." : "Test now"}
+                          {adapterEnvLoading ? t("onboarding.testing") : t("onboarding.testNow")}
                         </Button>
                       </div>
 
@@ -882,8 +998,7 @@ export function OnboardingWizard() {
                       {shouldSuggestUnsetAnthropicApiKey && (
                         <div className="rounded-md border border-amber-300/60 bg-amber-50/40 px-2.5 py-2 space-y-2">
                           <p className="text-[11px] text-amber-900/90 leading-relaxed">
-                            Claude failed while <span className="font-mono">ANTHROPIC_API_KEY</span> is set.
-                            You can clear it in this CEO adapter config and retry the probe.
+                            {t("onboarding.claudeFailedWithKey")}
                           </p>
                           <Button
                             size="sm"
@@ -892,47 +1007,35 @@ export function OnboardingWizard() {
                             disabled={adapterEnvLoading || unsetAnthropicLoading}
                             onClick={() => void handleUnsetAnthropicApiKey()}
                           >
-                            {unsetAnthropicLoading ? "Retrying..." : "Unset ANTHROPIC_API_KEY"}
+                            {unsetAnthropicLoading ? t("onboarding.testing") : t("onboarding.unsetApiKey")}
                           </Button>
                         </div>
                       )}
 
                       <div className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 text-[11px] space-y-1.5">
-                        <p className="font-medium">Manual debug</p>
+                        <p className="font-medium">{t("onboarding.manualDebug")}</p>
                         <p className="text-muted-foreground font-mono break-all">
                           {adapterType === "cursor"
                             ? `${effectiveAdapterCommand} -p --mode ask --output-format json \"Respond with hello.\"`
                             : adapterType === "codex_local"
-                            ? `${effectiveAdapterCommand} exec --json -`
-                            : adapterType === "opencode_local"
-                              ? `${effectiveAdapterCommand} run --format json "Respond with hello."`
-                            : `${effectiveAdapterCommand} --print - --output-format stream-json --verbose`}
+                              ? `${effectiveAdapterCommand} exec --json -`
+                              : adapterType === "opencode_local"
+                                ? `${effectiveAdapterCommand} run --format json "Respond with hello."`
+                                : `${effectiveAdapterCommand} --print - --output-format stream-json --verbose`}
                         </p>
                         <p className="text-muted-foreground">
-                          Prompt:{" "}
-                          <span className="font-mono">Respond with hello.</span>
+                          {t("onboarding.prompt")}:{" "}
+                          <span className="font-mono">{t("onboarding.respondWithHello")}</span>
                         </p>
                         {adapterType === "cursor" || adapterType === "codex_local" || adapterType === "opencode_local" ? (
                           <p className="text-muted-foreground">
-                            If auth fails, set{" "}
-                            <span className="font-mono">
-                              {adapterType === "cursor" ? "CURSOR_API_KEY" : "OPENAI_API_KEY"}
-                            </span>{" "}
-                            in
-                            env or run{" "}
-                            <span className="font-mono">
-                              {adapterType === "cursor"
-                                ? "agent login"
-                                : adapterType === "codex_local"
-                                  ? "codex login"
-                                  : "opencode auth login"}
-                            </span>.
+                            {t("onboarding.ifAuthFails")
+                              .replace("{env}", adapterType === "cursor" ? "CURSOR_API_KEY" : "OPENAI_API_KEY")
+                              .replace("{cmd}", adapterType === "cursor" ? "agent login" : adapterType === "codex_local" ? "codex login" : "opencode auth login")}
                           </p>
                         ) : (
                           <p className="text-muted-foreground">
-                            If login is required, run{" "}
-                            <span className="font-mono">claude login</span> and
-                            retry.
+                            {t("onboarding.ifLoginRequired").replace("{cmd}", "claude login")}
                           </p>
                         )}
                       </div>
@@ -989,16 +1092,15 @@ export function OnboardingWizard() {
                       <ListTodo className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-medium">Give it something to do</h3>
+                      <h3 className="font-medium">{t("onboarding.giveTask")}</h3>
                       <p className="text-xs text-muted-foreground">
-                        Give your agent a small task to start with — a bug fix,
-                        a research question, writing a script.
+                        {t("onboarding.giveTaskDesc")}
                       </p>
                     </div>
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">
-                      Task title
+                      {t("onboarding.taskTitle")}
                     </label>
                     <input
                       className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
@@ -1010,12 +1112,12 @@ export function OnboardingWizard() {
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">
-                      Description (optional)
+                      {t("onboarding.taskDesc")}
                     </label>
                     <textarea
                       ref={textareaRef}
                       className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50 resize-none min-h-[120px] max-h-[300px] overflow-y-auto"
-                      placeholder="Add more detail about what the agent should do..."
+                      placeholder={t("onboarding.taskDescPlaceholder")}
                       value={taskDescription}
                       onChange={(e) => setTaskDescription(e.target.value)}
                     />
@@ -1030,10 +1132,9 @@ export function OnboardingWizard() {
                       <Rocket className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-medium">Ready to launch</h3>
+                      <h3 className="font-medium">{t("onboarding.readyLaunch")}</h3>
                       <p className="text-xs text-muted-foreground">
-                        Everything is set up. Your assigned task already woke
-                        the agent, so you can jump straight to the issue.
+                        {t("onboarding.readyLaunchDesc")}
                       </p>
                     </div>
                   </div>
@@ -1044,7 +1145,7 @@ export function OnboardingWizard() {
                         <p className="text-sm font-medium truncate">
                           {companyName}
                         </p>
-                        <p className="text-xs text-muted-foreground">Company</p>
+                        <p className="text-xs text-muted-foreground">{t("nav.company")}</p>
                       </div>
                       <Check className="h-4 w-4 text-green-500 shrink-0" />
                     </div>
@@ -1066,7 +1167,7 @@ export function OnboardingWizard() {
                         <p className="text-sm font-medium truncate">
                           {taskTitle}
                         </p>
-                        <p className="text-xs text-muted-foreground">Task</p>
+                        <p className="text-xs text-muted-foreground">{t("onboarding.taskTitle")}</p>
                       </div>
                       <Check className="h-4 w-4 text-green-500 shrink-0" />
                     </div>
@@ -1092,7 +1193,7 @@ export function OnboardingWizard() {
                       disabled={loading}
                     >
                       <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-                      Back
+                      {t("onboarding.back")}
                     </Button>
                   )}
                 </div>
@@ -1102,13 +1203,14 @@ export function OnboardingWizard() {
                       size="sm"
                       disabled={!companyName.trim() || loading}
                       onClick={handleStep1Next}
+                      className="bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-all font-semibold rounded-lg px-6"
                     >
                       {loading ? (
                         <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
                       ) : (
                         <ArrowRight className="h-3.5 w-3.5 mr-1" />
                       )}
-                      {loading ? "Creating..." : "Next"}
+                      {loading ? t("onboarding.creating") : t("onboarding.next")}
                     </Button>
                   )}
                   {step === 2 && (
@@ -1118,13 +1220,14 @@ export function OnboardingWizard() {
                         !agentName.trim() || loading || adapterEnvLoading
                       }
                       onClick={handleStep2Next}
+                      className="bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-all font-semibold rounded-lg px-6"
                     >
                       {loading ? (
                         <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
                       ) : (
                         <ArrowRight className="h-3.5 w-3.5 mr-1" />
                       )}
-                      {loading ? "Creating..." : "Next"}
+                      {loading ? t("onboarding.creating") : t("onboarding.next")}
                     </Button>
                   )}
                   {step === 3 && (
@@ -1132,33 +1235,34 @@ export function OnboardingWizard() {
                       size="sm"
                       disabled={!taskTitle.trim() || loading}
                       onClick={handleStep3Next}
+                      className="bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-all font-semibold rounded-lg px-6"
                     >
                       {loading ? (
                         <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
                       ) : (
                         <ArrowRight className="h-3.5 w-3.5 mr-1" />
                       )}
-                      {loading ? "Creating..." : "Next"}
+                      {loading ? t("onboarding.creating") : t("onboarding.next")}
                     </Button>
                   )}
                   {step === 4 && (
-                    <Button size="sm" disabled={loading} onClick={handleLaunch}>
+                    <Button
+                      size="sm"
+                      disabled={loading}
+                      onClick={handleLaunch}
+                      className="bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-all font-semibold rounded-lg px-6"
+                    >
                       {loading ? (
                         <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
                       ) : (
                         <ArrowRight className="h-3.5 w-3.5 mr-1" />
                       )}
-                      {loading ? "Opening..." : "Open Issue"}
+                      {loading ? t("onboarding.opening") : t("onboarding.openIssue")}
                     </Button>
                   )}
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Right half — ASCII art (hidden on mobile) */}
-          <div className="hidden md:block w-1/2 overflow-hidden">
-            <AsciiArtAnimation />
           </div>
         </div>
       </DialogPortal>
@@ -1171,12 +1275,13 @@ function AdapterEnvironmentResult({
 }: {
   result: AdapterEnvironmentTestResult;
 }) {
+  const { t } = useLanguage();
   const statusLabel =
     result.status === "pass"
-      ? "Passed"
+      ? t("onboarding.status.pass")
       : result.status === "warn"
-        ? "Warnings"
-        : "Failed";
+        ? t("onboarding.status.warn")
+        : t("onboarding.status.fail");
   const statusClass =
     result.status === "pass"
       ? "text-green-700 dark:text-green-300 border-green-300 dark:border-green-500/40 bg-green-50 dark:bg-green-500/10"
@@ -1210,7 +1315,7 @@ function AdapterEnvironmentResult({
             )}
             {check.hint && (
               <span className="block opacity-90 break-words">
-                Hint: {check.hint}
+                {t("onboarding.hint")}: {check.hint}
               </span>
             )}
           </div>

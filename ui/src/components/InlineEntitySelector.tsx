@@ -98,7 +98,7 @@ export const InlineEntitySelector = forwardRef<HTMLButtonElement, InlineEntitySe
             ref={ref}
             type="button"
             className={cn(
-              "inline-flex min-w-0 items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-sm font-medium text-foreground transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex min-w-0 items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100/50 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-all hover:bg-white hover:border-zinc-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
               className,
             )}
             onPointerDown={() => { isPointerDownRef.current = true; }}
@@ -136,7 +136,7 @@ export const InlineEntitySelector = forwardRef<HTMLButtonElement, InlineEntitySe
         >
           <input
             ref={inputRef}
-            className="w-full border-b border-border bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground/60"
+            className="w-full border-b border-zinc-100 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-zinc-400 focus:border-primary/30 transition-colors"
             placeholder={searchPlaceholder}
             value={query}
             onChange={(event) => {

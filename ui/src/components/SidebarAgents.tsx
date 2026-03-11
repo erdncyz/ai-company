@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/collapsible";
 import type { Agent } from "@aicompany/shared";
 
+import { useLanguage } from "../context/LanguageContext";
+
 /** BFS sort: roots first (no reportsTo), then their direct reports, etc. */
 function sortByHierarchy(agents: Agent[]): Agent[] {
   const byId = new Map(agents.map((a) => [a.id, a]));
@@ -39,6 +41,7 @@ function sortByHierarchy(agents: Agent[]): Agent[] {
 }
 
 export function SidebarAgents() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(true);
   const { selectedCompanyId } = useCompany();
   const { openNewAgent } = useDialog();
@@ -88,7 +91,7 @@ export function SidebarAgents() {
               )}
             />
             <span className="text-[10px] font-medium uppercase tracking-widest font-mono text-muted-foreground/60">
-              Agents
+              {t("nav.agents")}
             </span>
           </CollapsibleTrigger>
           <button
@@ -131,7 +134,7 @@ export function SidebarAgents() {
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
                     </span>
                     <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
-                      {runCount} live
+                      {runCount} {t("nav.live")}
                     </span>
                   </span>
                 )}

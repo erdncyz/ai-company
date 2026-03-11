@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { Identity } from "../components/Identity";
 import { PageTabBar } from "../components/PageTabBar";
+import { useLanguage } from "../context/LanguageContext";
 import type { HeartbeatRun, Issue, JoinRequest } from "@aicompany/shared";
 
 const STALE_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -178,6 +179,7 @@ function FailedRunCard({
   agentName: string | null;
   onDismiss: () => void;
 }) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const issueId = readIssueIdFromRun(run);
@@ -254,7 +256,7 @@ function FailedRunCard({
               <StatusBadge status={run.status} />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              {sourceLabel} run failed {timeAgo(run.createdAt)}
+              {sourceLabel} {t("inbox.section.failedRuns").toLowerCase()} {timeAgo(run.createdAt)}
             </p>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
@@ -267,7 +269,7 @@ function FailedRunCard({
               disabled={retryRun.isPending}
             >
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              {retryRun.isPending ? "Retrying…" : "Retry"}
+              {retryRun.isPending ? t("inbox.btn.retrying") : t("inbox.btn.retry")}
             </Button>
             <Button
               type="button"
@@ -277,7 +279,7 @@ function FailedRunCard({
               asChild
             >
               <Link to={`/agents/${run.agentId}/runs/${run.id}`}>
-                Open run
+                {t("inbox.btn.openRun")}
                 <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -303,6 +305,7 @@ function FailedRunCard({
 }
 
 export function Inbox() {
+  const { t } = useLanguage();
   const { selectedCompanyId } = useCompany();
   const { setBreadcrumbs } = useBreadcrumbs();
   const navigate = useNavigate();
@@ -323,8 +326,8 @@ export function Inbox() {
   });
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Inbox" }]);
-  }, [setBreadcrumbs]);
+    setBreadcrumbs([{ label: t("nav.inbox") }]);
+  }, [setBreadcrumbs, t]);
 
   const {
     data: approvals,
@@ -524,7 +527,7 @@ export function Inbox() {
   });
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={InboxIcon} message="Select a company to view inbox." />;
+    return <EmptyState icon={InboxIcon} message={t("inbox.selectCompany")} />;
   }
 
   const hasRunFailures = failedRuns.length > 0;
@@ -589,9 +592,9 @@ export function Inbox() {
             items={[
               {
                 value: "new",
-                label: "New",
+                label: t("inbox.tabNew"),
               },
-              { value: "all", label: "All" },
+              { value: "all", label: t("inbox.tabAll") },
             ]}
           />
         </Tabs>
@@ -606,13 +609,13 @@ export function Inbox() {
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="everything">All categories</SelectItem>
-                <SelectItem value="issues_i_touched">My recent issues</SelectItem>
-                <SelectItem value="join_requests">Join requests</SelectItem>
-                <SelectItem value="approvals">Approvals</SelectItem>
-                <SelectItem value="failed_runs">Failed runs</SelectItem>
-                <SelectItem value="alerts">Alerts</SelectItem>
-                <SelectItem value="stale_work">Stale work</SelectItem>
+                <SelectItem value="everything">{t("inbox.category.everything")}</SelectItem>
+                <SelectItem value="issues_i_touched">{t("inbox.category.myIssues")}</SelectItem>
+                <SelectItem value="join_requests">{t("inbox.category.joinRequests")}</SelectItem>
+                <SelectItem value="approvals">{t("inbox.category.approvals")}</SelectItem>
+                <SelectItem value="failed_runs">{t("inbox.category.failedRuns")}</SelectItem>
+                <SelectItem value="alerts">{t("inbox.category.alerts")}</SelectItem>
+                <SelectItem value="stale_work">{t("inbox.category.staleWork")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -625,9 +628,9 @@ export function Inbox() {
                   <SelectValue placeholder="Approval status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All approval statuses</SelectItem>
-                  <SelectItem value="actionable">Needs action</SelectItem>
-                  <SelectItem value="resolved">Resolved</SelectItem>
+                  <SelectItem value="all">{t("inbox.approvalStatus.all")}</SelectItem>
+                  <SelectItem value="actionable">{t("inbox.approvalStatus.actionable")}</SelectItem>
+                  <SelectItem value="resolved">{t("inbox.approvalStatus.resolved")}</SelectItem>
                 </SelectContent>
               </Select>
             )}
@@ -647,8 +650,8 @@ export function Inbox() {
           icon={InboxIcon}
           message={
             tab === "new"
-              ? "No issues you're involved in yet."
-              : "No inbox items match these filters."
+              ? t("inbox.empty.new")
+              : t("inbox.empty.all")
           }
         />
       )}
@@ -658,7 +661,7 @@ export function Inbox() {
           {showSeparatorBefore("approvals") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              {tab === "new" ? "Approvals Needing Action" : "Approvals"}
+              {tab === "new" ? t("inbox.section.approvalsAction") : t("inbox.section.approvals")}
             </h3>
             <div className="grid gap-3">
               {approvalsToRender.map((approval) => (
@@ -686,7 +689,7 @@ export function Inbox() {
           {showSeparatorBefore("join_requests") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Join Requests
+              {t("inbox.section.joinRequests")}
             </h3>
             <div className="grid gap-3">
               {joinRequests.map((joinRequest) => (
@@ -695,19 +698,19 @@ export function Inbox() {
                     <div className="space-y-1">
                       <p className="text-sm font-medium">
                         {joinRequest.requestType === "human"
-                          ? "Human join request"
-                          : `Agent join request${joinRequest.agentName ? `: ${joinRequest.agentName}` : ""}`}
+                          ? t("inbox.joinRequest.human")
+                          : `${t("inbox.joinRequest.agent")}${joinRequest.agentName ? `: ${joinRequest.agentName}` : ""}`}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        requested {timeAgo(joinRequest.createdAt)} from IP {joinRequest.requestIp}
+                        {t("inbox.joinRequest.requested")} {timeAgo(joinRequest.createdAt)} {t("inbox.joinRequest.from")} {joinRequest.requestIp}
                       </p>
                       {joinRequest.requestEmailSnapshot && (
                         <p className="text-xs text-muted-foreground">
-                          email: {joinRequest.requestEmailSnapshot}
+                          {t("inbox.joinRequest.email")}: {joinRequest.requestEmailSnapshot}
                         </p>
                       )}
                       {joinRequest.adapterType && (
-                        <p className="text-xs text-muted-foreground">adapter: {joinRequest.adapterType}</p>
+                        <p className="text-xs text-muted-foreground">{t("inbox.joinRequest.adapter")}: {joinRequest.adapterType}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
@@ -717,14 +720,14 @@ export function Inbox() {
                         disabled={approveJoinMutation.isPending || rejectJoinMutation.isPending}
                         onClick={() => rejectJoinMutation.mutate(joinRequest)}
                       >
-                        Reject
+                        {t("inbox.btn.reject")}
                       </Button>
                       <Button
                         size="sm"
                         disabled={approveJoinMutation.isPending || rejectJoinMutation.isPending}
                         onClick={() => approveJoinMutation.mutate(joinRequest)}
                       >
-                        Approve
+                        {t("inbox.btn.approve")}
                       </Button>
                     </div>
                   </div>
@@ -740,7 +743,7 @@ export function Inbox() {
           {showSeparatorBefore("failed_runs") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Failed Runs
+              {t("inbox.section.failedRuns")}
             </h3>
             <div className="grid gap-3">
               {failedRuns.map((run) => (
@@ -762,7 +765,7 @@ export function Inbox() {
           {showSeparatorBefore("alerts") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Alerts
+              {t("inbox.section.alerts")}
             </h3>
             <div className="divide-y divide-border border border-border">
               {showAggregateAgentError && (
@@ -774,7 +777,7 @@ export function Inbox() {
                     <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
                     <span className="text-sm">
                       <span className="font-medium">{dashboard!.agents.error}</span>{" "}
-                      {dashboard!.agents.error === 1 ? "agent has" : "agents have"} errors
+                      {dashboard!.agents.error === 1 ? t("inbox.alert.agentErrors") : t("inbox.alert.agentErrorsPlural")}
                     </span>
                   </Link>
                   <button
@@ -795,9 +798,9 @@ export function Inbox() {
                   >
                     <AlertTriangle className="h-4 w-4 shrink-0 text-yellow-400" />
                     <span className="text-sm">
-                      Budget at{" "}
+                      {t("inbox.alert.budget")}{" "}
                       <span className="font-medium">{dashboard!.costs.monthUtilizationPercent}%</span>{" "}
-                      utilization this month
+                      {t("inbox.alert.budgetUtilization")}
                     </span>
                   </Link>
                   <button
@@ -820,7 +823,7 @@ export function Inbox() {
           {showSeparatorBefore("stale_work") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Stale Work
+              {t("inbox.section.staleWork")}
             </h3>
             <div className="divide-y divide-border border border-border">
               {staleIssues.map((issue) => (
@@ -856,7 +859,7 @@ export function Inbox() {
                         })()}
                       <span className="text-xs text-muted-foreground sm:hidden">&middot;</span>
                       <span className="shrink-0 text-xs text-muted-foreground sm:order-last">
-                        updated {timeAgo(issue.updatedAt)}
+                        {t("inbox.stale.lastUpdated")} {timeAgo(issue.updatedAt)}
                       </span>
                     </span>
                   </Link>
@@ -880,7 +883,7 @@ export function Inbox() {
           {showSeparatorBefore("issues_i_touched") && <Separator />}
           <div>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              My Recent Issues
+              {t("inbox.section.recentIssues")}
             </h3>
             <div className="divide-y divide-border border border-border">
               {touchedIssues.map((issue) => {
@@ -923,9 +926,8 @@ export function Inbox() {
                             aria-label="Mark as read"
                           >
                             <span
-                              className={`h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-300 ${
-                                isFading ? "opacity-0" : "opacity-100"
-                              }`}
+                              className={`h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-300 ${isFading ? "opacity-0" : "opacity-100"
+                                }`}
                             />
                           </span>
                         ) : (
@@ -941,8 +943,8 @@ export function Inbox() {
                         </span>
                         <span className="text-xs text-muted-foreground sm:order-last">
                           {issue.lastExternalCommentAt
-                            ? `commented ${timeAgo(issue.lastExternalCommentAt)}`
-                            : `updated ${timeAgo(issue.updatedAt)}`}
+                            ? `${t("inbox.recent.commented")} ${timeAgo(issue.lastExternalCommentAt)}`
+                            : `${t("inbox.recent.updated")} ${timeAgo(issue.updatedAt)}`}
                         </span>
                       </span>
                     </span>
@@ -968,9 +970,8 @@ export function Inbox() {
                         aria-label="Mark as read"
                       >
                         <span
-                          className={`block h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-300 ${
-                            isFading ? "opacity-0" : "opacity-100"
-                          }`}
+                          className={`block h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400 transition-opacity duration-300 ${isFading ? "opacity-0" : "opacity-100"
+                            }`}
                         />
                       </span>
                     )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "@/lib/router";
+import { useLanguage } from "./context/LanguageContext";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Layout } from "./components/Layout";
@@ -193,6 +194,7 @@ function UnprefixedBoardRedirect() {
 
 function NoCompaniesStartPage({ autoOpen = true }: { autoOpen?: boolean }) {
   const { openOnboarding } = useDialog();
+  const { t } = useLanguage();
   const opened = useRef(false);
 
   useEffect(() => {
@@ -203,14 +205,16 @@ function NoCompaniesStartPage({ autoOpen = true }: { autoOpen?: boolean }) {
   }, [autoOpen, openOnboarding]);
 
   return (
-    <div className="mx-auto max-w-xl py-10">
-      <div className="rounded-lg border border-border bg-card p-6">
-        <h1 className="text-xl font-semibold">Create your first company</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Get started by creating a company.
+    <div className="mx-auto max-w-xl py-10 px-4">
+      <div className="rounded-lg border border-border bg-card p-8 text-center">
+        <h1 className="text-2xl font-semibold">{t("onboarding.getStarted")}</h1>
+        <p className="mt-3 text-muted-foreground">
+          {t("onboarding.nameCompanyDesc")}
         </p>
-        <div className="mt-4">
-          <Button onClick={() => openOnboarding()}>New Company</Button>
+        <div className="mt-8">
+          <Button size="lg" className="px-8 shadow-lg shadow-primary/20" onClick={() => openOnboarding()}>
+            {t("nav.addCompany")}
+          </Button>
         </div>
       </div>
     </div>

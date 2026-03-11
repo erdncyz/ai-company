@@ -135,12 +135,12 @@ export function AgentIconPicker({ value, onChange, children }: AgentIconPickerPr
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent className="w-72 p-3" align="start">
+      <PopoverContent className="w-72 p-3 dark bg-zinc-950 text-zinc-50 border-zinc-800" align="start">
         <Input
-          placeholder="Search icons..."
+          placeholder="İkon ara..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="mb-2 h-8 text-sm"
+          className="mb-2 h-8 text-sm bg-zinc-900 border-zinc-800 text-zinc-50"
           autoFocus
         />
         <div className="grid grid-cols-7 gap-1 max-h-48 overflow-y-auto">
@@ -162,7 +162,7 @@ export function AgentIconPicker({ value, onChange, children }: AgentIconPickerPr
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className="col-span-7 text-xs text-muted-foreground text-center py-2">No icons match</p>
+            <p className="col-span-7 text-xs text-muted-foreground text-center py-2">Eşleşen ikon yok</p>
           )}
         </div>
       </PopoverContent>

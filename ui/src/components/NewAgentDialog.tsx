@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OpenCodeLogoIcon } from "./OpenCodeLogoIcon";
+import { useLanguage } from "../context/LanguageContext";
 
 type AdvancedAdapterType =
   | "claude_local"
@@ -36,47 +37,48 @@ const ADVANCED_ADAPTER_OPTIONS: Array<{
   icon: ComponentType<{ className?: string }>;
   recommended?: boolean;
 }> = [
-  {
-    value: "claude_local",
-    label: "Claude Code",
-    icon: Sparkles,
-    desc: "Local Claude agent",
-    recommended: true,
-  },
-  {
-    value: "codex_local",
-    label: "Codex",
-    icon: Code,
-    desc: "Local Codex agent",
-    recommended: true,
-  },
-  {
-    value: "opencode_local",
-    label: "OpenCode",
-    icon: OpenCodeLogoIcon,
-    desc: "Local multi-provider agent",
-  },
-  {
-    value: "pi_local",
-    label: "Pi",
-    icon: Terminal,
-    desc: "Local Pi agent",
-  },
-  {
-    value: "cursor",
-    label: "Cursor",
-    icon: MousePointer2,
-    desc: "Local Cursor agent",
-  },
-  {
-    value: "openclaw_gateway",
-    label: "OpenClaw Gateway",
-    icon: Bot,
-    desc: "Invoke OpenClaw via gateway protocol",
-  },
-];
+    {
+      value: "claude_local",
+      label: "Claude Code",
+      icon: Sparkles,
+      desc: "agents.new.claudeDesc",
+      recommended: true,
+    },
+    {
+      value: "codex_local",
+      label: "Codex",
+      icon: Code,
+      desc: "agents.new.codexDesc",
+      recommended: true,
+    },
+    {
+      value: "opencode_local",
+      label: "OpenCode",
+      icon: OpenCodeLogoIcon,
+      desc: "agents.new.opencodeDesc",
+    },
+    {
+      value: "pi_local",
+      label: "Pi",
+      icon: Terminal,
+      desc: "agents.new.piDesc",
+    },
+    {
+      value: "cursor",
+      label: "Cursor",
+      icon: MousePointer2,
+      desc: "agents.new.cursorDesc",
+    },
+    {
+      value: "openclaw_gateway",
+      label: "OpenClaw Gateway",
+      icon: Bot,
+      desc: "agents.new.gatewayDesc",
+    },
+  ];
 
 export function NewAgentDialog() {
+  const { t } = useLanguage();
   const { newAgentOpen, closeNewAgent, openNewIssue } = useDialog();
   const { selectedCompanyId } = useCompany();
   const navigate = useNavigate();
@@ -94,8 +96,8 @@ export function NewAgentDialog() {
     closeNewAgent();
     openNewIssue({
       assigneeAgentId: ceoAgent?.id,
-      title: "Create a new agent",
-      description: "(type in what kind of agent you want here)",
+      title: t("agents.new.createTitle"),
+      description: t("agents.new.createPlaceholder"),
     });
   }
 
@@ -125,7 +127,7 @@ export function NewAgentDialog() {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-          <span className="text-sm text-muted-foreground">Add a new agent</span>
+          <span className="text-sm text-muted-foreground">{t("agents.new.title")}</span>
           <Button
             variant="ghost"
             size="icon-xs"
@@ -148,15 +150,13 @@ export function NewAgentDialog() {
                   <Sparkles className="h-6 w-6 text-foreground" />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  We recommend letting your CEO handle agent setup — they know the
-                  org structure and can configure reporting, permissions, and
-                  adapters.
+                  {t("agents.new.recommendation")}
                 </p>
               </div>
 
               <Button className="w-full" size="lg" onClick={handleAskCeo}>
                 <Bot className="h-4 w-4 mr-2" />
-                Ask the CEO to create a new agent
+                {t("agents.new.askCeo")}
               </Button>
 
               {/* Advanced link */}
@@ -165,7 +165,7 @@ export function NewAgentDialog() {
                   className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
                   onClick={handleAdvancedConfig}
                 >
-                  I want advanced configuration myself
+                  {t("agents.new.advanced")}
                 </button>
               </div>
             </>
@@ -177,10 +177,10 @@ export function NewAgentDialog() {
                   onClick={() => setShowAdvancedCards(false)}
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
+                  {t("agents.new.back")}
                 </button>
                 <p className="text-sm text-muted-foreground">
-                  Choose your adapter type for advanced setup.
+                  {t("agents.new.chooseAdapter")}
                 </p>
               </div>
 
@@ -195,13 +195,13 @@ export function NewAgentDialog() {
                   >
                     {opt.recommended && (
                       <span className="absolute -top-1.5 right-1.5 bg-green-500 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full leading-none">
-                        Recommended
+                        {t("agents.new.recommended")}
                       </span>
                     )}
                     <opt.icon className="h-4 w-4" />
                     <span className="font-medium">{opt.label}</span>
                     <span className="text-muted-foreground text-[10px]">
-                      {opt.desc}
+                      {t(opt.desc)}
                     </span>
                   </button>
                 ))}

@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/collapsible";
 import type { Project } from "@aicompany/shared";
 
+import { useLanguage } from "../context/LanguageContext";
+
 function SortableProjectItem({
   activeProjectRef,
   isMobile,
@@ -84,6 +86,7 @@ function SortableProjectItem({
 }
 
 export function SidebarProjects() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(true);
   const { selectedCompanyId } = useCompany();
   const { openNewProject } = useDialog();
@@ -147,7 +150,7 @@ export function SidebarProjects() {
               )}
             />
             <span className="text-[10px] font-medium uppercase tracking-widest font-mono text-muted-foreground/60">
-              Projects
+              {t("nav.projects")}
             </span>
           </CollapsibleTrigger>
           <button

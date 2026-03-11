@@ -7,6 +7,7 @@ import { accessApi } from "../api/access";
 import { queryKeys } from "../lib/queryKeys";
 import { Button } from "@/components/ui/button";
 import { Settings, Check } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
 import { CompanyPatternIcon } from "../components/CompanyPatternIcon";
 import {
   Field,
@@ -27,6 +28,7 @@ export function CompanySettings() {
     selectedCompanyId,
     setSelectedCompanyId
   } = useCompany();
+  const { t } = useLanguage();
   const { setBreadcrumbs } = useBreadcrumbs();
   const queryClient = useQueryClient();
 
@@ -47,6 +49,7 @@ export function CompanySettings() {
   const [inviteSnippet, setInviteSnippet] = useState<string | null>(null);
   const [snippetCopied, setSnippetCopied] = useState(false);
   const [snippetCopyDelightId, setSnippetCopyDelightId] = useState(0);
+  const [confirmAction, setConfirmAction] = useState<"archive" | "delete" | null>(null);
 
   const generalDirty =
     !!selectedCompany &&
@@ -155,17 +158,40 @@ export function CompanySettings() {
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: ({
+      companyId,
+      nextCompanyId
+    }: {
+      companyId: string;
+      nextCompanyId: string | null;
+    }) => companiesApi.remove(companyId).then(() => ({ nextCompanyId })),
+    onSuccess: async ({ nextCompanyId }) => {
+      if (nextCompanyId) {
+        setSelectedCompanyId(nextCompanyId);
+      } else {
+        setSelectedCompanyId(null);
+      }
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.companies.all
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.companies.stats
+      });
+    }
+  });
+
   useEffect(() => {
     setBreadcrumbs([
-      { label: selectedCompany?.name ?? "Company", href: "/dashboard" },
-      { label: "Settings" }
+      { label: selectedCompany?.name ?? t("nav.company"), href: "/dashboard" },
+      { label: t("nav.settings") }
     ]);
   }, [setBreadcrumbs, selectedCompany?.name]);
 
   if (!selectedCompany) {
     return (
       <div className="text-sm text-muted-foreground">
-        No company selected. Select a company from the switcher above.
+        {t("settings.selectCompany")}
       </div>
     );
   }
@@ -182,16 +208,16 @@ export function CompanySettings() {
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-2">
         <Settings className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">Company Settings</h1>
+        <h1 className="text-lg font-semibold">{t("settings.title")}</h1>
       </div>
 
       {/* General */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          General
+          {t("settings.general")}
         </div>
         <div className="space-y-3 rounded-md border border-border px-4 py-4">
-          <Field label="Company name" hint="The display name for your company.">
+          <Field label={t("settings.companyName")} hint={t("settings.companyNameHint")}>
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
@@ -200,14 +226,14 @@ export function CompanySettings() {
             />
           </Field>
           <Field
-            label="Description"
-            hint="Optional description shown in the company profile."
+            label={t("settings.description")}
+            hint={t("settings.descriptionHint")}
           >
             <input
               className="w-full rounded-md border border-border bg-transparent px-2.5 py-1.5 text-sm outline-none"
               type="text"
               value={description}
-              placeholder="Optional company description"
+              placeholder={t("settings.descriptionHint")}
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
@@ -217,7 +243,7 @@ export function CompanySettings() {
       {/* Appearance */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Appearance
+          {t("settings.appearance")}
         </div>
         <div className="space-y-3 rounded-md border border-border px-4 py-4">
           <div className="flex items-start gap-4">
@@ -230,8 +256,8 @@ export function CompanySettings() {
             </div>
             <div className="flex-1 space-y-2">
               <Field
-                label="Brand color"
-                hint="Sets the hue for the company icon. Leave empty for auto-generated color."
+                label={t("settings.brandColor")}
+                hint={t("settings.brandColorHint")}
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -259,7 +285,7 @@ export function CompanySettings() {
                       onClick={() => setBrandColor("")}
                       className="text-xs text-muted-foreground"
                     >
-                      Clear
+                      {t("general.cancel")}
                     </Button>
                   )}
                 </div>
@@ -277,10 +303,10 @@ export function CompanySettings() {
             onClick={handleSaveGeneral}
             disabled={generalMutation.isPending || !companyName.trim()}
           >
-            {generalMutation.isPending ? "Saving..." : "Save changes"}
+            {generalMutation.isPending ? t("settings.saving") : t("settings.saveChanges")}
           </Button>
           {generalMutation.isSuccess && (
-            <span className="text-xs text-muted-foreground">Saved</span>
+            <span className="text-xs text-muted-foreground">{t("settings.saved")}</span>
           )}
           {generalMutation.isError && (
             <span className="text-xs text-destructive">
@@ -295,12 +321,12 @@ export function CompanySettings() {
       {/* Hiring */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Hiring
+          {t("settings.hiring")}
         </div>
         <div className="rounded-md border border-border px-4 py-3">
           <ToggleField
-            label="Require board approval for new hires"
-            hint="New agent hires stay pending until approved by board."
+            label={t("settings.requireApproval")}
+            hint={t("settings.requireApprovalHint")}
             checked={!!selectedCompany.requireBoardApprovalForNewAgents}
             onChange={(v) => settingsMutation.mutate(v)}
           />
@@ -310,14 +336,14 @@ export function CompanySettings() {
       {/* Invites */}
       <div className="space-y-4">
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Invites
+          {t("settings.invites")}
         </div>
         <div className="space-y-3 rounded-md border border-border px-4 py-4">
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-muted-foreground">
-              Generate an OpenClaw agent invite snippet.
+              {t("settings.generateInvite")}
             </span>
-            <HintIcon text="Creates a short-lived OpenClaw agent invite and renders a copy-ready prompt." />
+            <HintIcon text={t("settings.requireApprovalHint")} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -326,8 +352,8 @@ export function CompanySettings() {
               disabled={inviteMutation.isPending}
             >
               {inviteMutation.isPending
-                ? "Generating..."
-                : "Generate OpenClaw Invite Prompt"}
+                ? t("settings.generating")
+                : t("settings.generateInvite")}
             </Button>
           </div>
           {inviteError && (
@@ -337,7 +363,7 @@ export function CompanySettings() {
             <div className="rounded-md border border-border bg-muted/30 p-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs text-muted-foreground">
-                  OpenClaw Invite Prompt
+                  {t("settings.invitePrompt")}
                 </div>
                 {snippetCopied && (
                   <span
@@ -370,7 +396,7 @@ export function CompanySettings() {
                       }
                     }}
                   >
-                    {snippetCopied ? "Copied snippet" : "Copy snippet"}
+                    {snippetCopied ? t("settings.copiedSnippet") : t("settings.copySnippet")}
                   </Button>
                 </div>
               </div>
@@ -380,57 +406,154 @@ export function CompanySettings() {
       </div>
 
       {/* Danger Zone */}
-      <div className="space-y-4">
-        <div className="text-xs font-medium text-destructive uppercase tracking-wide">
-          Danger Zone
+      <div className="space-y-4 pt-4">
+        <div className="text-xs font-bold text-red-600 uppercase tracking-widest">
+          {t("settings.dangerZone")}
         </div>
-        <div className="space-y-3 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-4">
-          <p className="text-sm text-muted-foreground">
-            Archive this company to hide it from the sidebar. This persists in
-            the database.
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={
-                archiveMutation.isPending ||
-                selectedCompany.status === "archived"
-              }
-              onClick={() => {
-                if (!selectedCompanyId) return;
-                const confirmed = window.confirm(
-                  `Archive company "${selectedCompany.name}"? It will be hidden from the sidebar.`
-                );
-                if (!confirmed) return;
-                const nextCompanyId =
-                  companies.find(
-                    (company) =>
-                      company.id !== selectedCompanyId &&
-                      company.status !== "archived"
-                  )?.id ?? null;
-                archiveMutation.mutate({
-                  companyId: selectedCompanyId,
-                  nextCompanyId
-                });
-              }}
-            >
-              {archiveMutation.isPending
-                ? "Archiving..."
-                : selectedCompany.status === "archived"
-                ? "Already archived"
-                : "Archive company"}
-            </Button>
+        <div className="grid gap-4">
+          {/* Archiving */}
+          <div className="rounded-xl border border-zinc-200 px-6 py-5 bg-white shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h4 className="text-sm font-semibold text-zinc-900">{t("settings.archiveCompany")}</h4>
+                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  {t("settings.archiveDescription")}
+                </p>
+              </div>
+              {confirmAction !== "archive" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={
+                    archiveMutation.isPending ||
+                    selectedCompany.status === "archived"
+                  }
+                  className="text-zinc-600 border-zinc-300 hover:bg-zinc-50 rounded-lg px-4 shrink-0"
+                  onClick={() => setConfirmAction("archive")}
+                >
+                  {selectedCompany.status === "archived"
+                    ? t("settings.alreadyArchived")
+                    : t("settings.archiveCompany")}
+                </Button>
+              )}
+            </div>
+            {confirmAction === "archive" && (
+              <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3.5 animate-in slide-in-from-top-2 duration-200">
+                <p className="text-sm text-amber-900 font-medium">
+                  {t("settings.archiveConfirm").replace("{name}", selectedCompany.name)}
+                </p>
+                <div className="flex items-center gap-2 mt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-lg px-4 text-zinc-600 border-zinc-300 hover:bg-white"
+                    onClick={() => setConfirmAction(null)}
+                    disabled={archiveMutation.isPending}
+                  >
+                    {t("general.cancel")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="rounded-lg px-4 bg-amber-600 hover:bg-amber-700 text-white font-semibold shadow-sm"
+                    disabled={archiveMutation.isPending}
+                    onClick={() => {
+                      if (!selectedCompanyId) return;
+                      const nextCompanyId =
+                        companies.find(
+                          (company) =>
+                            company.id !== selectedCompanyId &&
+                            company.status !== "archived"
+                        )?.id ?? null;
+                      archiveMutation.mutate(
+                        { companyId: selectedCompanyId, nextCompanyId },
+                        { onSuccess: () => setConfirmAction(null) }
+                      );
+                    }}
+                  >
+                    {archiveMutation.isPending ? t("settings.archiving") : t("settings.archiveCompany")}
+                  </Button>
+                </div>
+              </div>
+            )}
             {archiveMutation.isError && (
-              <span className="text-xs text-destructive">
+              <p className="text-xs text-red-600 font-medium mt-2">
                 {archiveMutation.error instanceof Error
                   ? archiveMutation.error.message
-                  : "Failed to archive company"}
-              </span>
+                  : t("settings.archiveError")}
+              </p>
+            )}
+          </div>
+
+          {/* Deletion */}
+          <div className="rounded-xl border border-red-200 px-6 py-5 bg-red-50/30">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h4 className="text-sm font-semibold text-red-900">{t("settings.deleteCompany")}</h4>
+                <p className="text-xs text-red-700/70 mt-1 leading-relaxed">
+                  {t("settings.deleteDescription")}
+                </p>
+              </div>
+              {confirmAction !== "delete" && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={deleteMutation.isPending}
+                  className="bg-red-600 hover:bg-red-700 text-white shadow-sm rounded-lg px-4 font-semibold shrink-0"
+                  onClick={() => setConfirmAction("delete")}
+                >
+                  {t("settings.deleteCompany")}
+                </Button>
+              )}
+            </div>
+            {confirmAction === "delete" && (
+              <div className="mt-4 rounded-lg border border-red-300 bg-red-100/60 px-4 py-3.5 animate-in slide-in-from-top-2 duration-200">
+                <p className="text-sm text-red-900 font-medium">
+                  {t("settings.deleteConfirm").replace("{name}", selectedCompany.name)}
+                </p>
+                <div className="flex items-center gap-2 mt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-lg px-4 text-zinc-600 border-zinc-300 hover:bg-white"
+                    onClick={() => setConfirmAction(null)}
+                    disabled={deleteMutation.isPending}
+                  >
+                    {t("general.cancel")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="rounded-lg px-4 bg-red-600 hover:bg-red-700 text-white font-semibold shadow-sm"
+                    disabled={deleteMutation.isPending}
+                    onClick={() => {
+                      if (!selectedCompanyId) return;
+                      const nextCompanyId =
+                        companies.find(
+                          (company) =>
+                            company.id !== selectedCompanyId &&
+                            company.status !== "archived"
+                        )?.id ?? null;
+                      deleteMutation.mutate({
+                        companyId: selectedCompanyId,
+                        nextCompanyId
+                      });
+                    }}
+                  >
+                    {deleteMutation.isPending ? t("settings.deleting") : t("settings.deleteCompany")}
+                  </Button>
+                </div>
+              </div>
+            )}
+            {deleteMutation.isError && (
+              <p className="text-xs text-red-600 font-medium mt-2">
+                {deleteMutation.error instanceof Error
+                  ? deleteMutation.error.message
+                  : t("settings.archiveError")}
+              </p>
             )}
           </div>
         </div>
       </div>
+
     </div>
   );
 }
