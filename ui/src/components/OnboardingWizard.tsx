@@ -60,11 +60,15 @@ type AdapterType =
   | "http"
   | "openclaw_gateway";
 
-const DEFAULT_TASK_DESCRIPTION = `Setup yourself as the CEO.Use the ceo persona found here: [https://github.com/aicompany/companies/blob/main/default/ceo/AGENTS.md](https://github.com/aicompany/companies/blob/main/default/ceo/AGENTS.md)
+const DEFAULT_TASK_DESCRIPTION = `Setup yourself as the CEO of this company.
 
-  Ensure you have a folder agents / ceo and then download this AGENTS.md as well as the sibling HEARTBEAT.md, SOUL.md, and TOOLS.md.and set that AGENTS.md as the path to your agents instruction file
+Create a folder called agents/ceo and inside it create the following files:
+- AGENTS.md — your main persona and instructions
+- HEARTBEAT.md — your periodic check-in routine
+- SOUL.md — your values and decision-making principles
+- TOOLS.md — the tools you have access to
 
-And after you've finished that, hire yourself a Founding Engineer agent`;
+Once you are set up, hire yourself a Founding Engineer agent.`;
 
 export function OnboardingWizard() {
   const { onboardingOpen, onboardingOptions, closeOnboarding } = useDialog();
