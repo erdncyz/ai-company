@@ -1,5 +1,21 @@
 # Ai Company
 
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/773bdfb2-6d1e-4e30-8c5f-3487d5b70c8f" width="600" controls></video>
+</div>
+
+<br/>
+
+<div align="center">
+  <strong>Docs / Belgeler:</strong> 
+  <a href="docs/SETUP.md">Setup (Kurulum)</a> &middot; 
+  <a href="docs/ARCHITECTURE.md">Architecture (Mimari)</a> &middot; 
+  <a href="docs/AGENTS.md">Agents (Ajanlar)</a> &middot; 
+  <a href="docs/CONTRIBUTING.md">Contributing (Katkıda Bulunma)</a>
+</div>
+
+<br/>
+
 <p align="center">
   <strong>Open-source orchestration for zero-human companies.</strong>
 </p>
