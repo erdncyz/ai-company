@@ -19,6 +19,7 @@ import { usePanel } from "../context/PanelContext";
 import { useCompany } from "../context/CompanyContext";
 import { useSidebar } from "../context/SidebarContext";
 import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
 import { useCompanyPageMemory } from "../hooks/useCompanyPageMemory";
 import { healthApi } from "../api/health";
@@ -39,13 +40,13 @@ export function Layout() {
     setSelectedCompanyId,
   } = useCompany();
   const { theme, toggleTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const { companyPrefix } = useParams<{ companyPrefix: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const onboardingTriggered = useRef(false);
   const lastMainScrollTop = useRef(0);
   const [mobileNavVisible, setMobileNavVisible] = useState(true);
-  const nextTheme = theme === "dark" ? "light" : "dark";
   const matchedCompany = useMemo(() => {
     if (!companyPrefix) return null;
     const requestedPrefix = companyPrefix.toUpperCase();
@@ -237,14 +238,14 @@ export function Layout() {
               />
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="text-muted-foreground shrink-0"
-                onClick={toggleTheme}
-                aria-label={`Switch to ${nextTheme} mode`}
-                title={`Switch to ${nextTheme} mode`}
+                variant="outline"
+                size="sm"
+                className="text-muted-foreground shrink-0 text-xs px-2"
+                onClick={() => setLanguage(language === "tr" ? "en" : "tr")}
+                aria-label={t("language.switch")}
+                title={t("language.switch")}
               >
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {language === "tr" ? "EN" : "TR"}
               </Button>
             </div>
           </div>
@@ -272,14 +273,14 @@ export function Layout() {
               />
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="text-muted-foreground shrink-0"
-                onClick={toggleTheme}
-                aria-label={`Switch to ${nextTheme} mode`}
-                title={`Switch to ${nextTheme} mode`}
+                variant="outline"
+                size="sm"
+                className="text-muted-foreground shrink-0 text-xs px-2 h-8"
+                onClick={() => setLanguage(language === "tr" ? "en" : "tr")}
+                aria-label={t("language.switch")}
+                title={t("language.switch")}
               >
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {language === "tr" ? "EN" : "TR"}
               </Button>
             </div>
           </div>
